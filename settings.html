@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Training — profile &amp; library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body class="page-settings">
+    <header role="banner" class="dashboard-header">
+      <p class="header-nav">
+        <a href="index.html">Dashboard</a>
+        ·
+        <a href="session.html">Session</a>
+      </p>
+      <h1>Profile &amp; library</h1>
+      <p class="header-lead">
+        Edit your athlete profile, weekly plan, setups, equipment tags, and
+        exercises here. Changes are saved in <strong>this browser</strong>
+        (localStorage). Bundled files under <code>data/</code> stay as the
+        fallback until you save once; use <strong>Reset</strong> to discard
+        local edits. <strong>Export</strong> downloads a backup JSON;
+        <strong>Import</strong> replaces the saved bundle.
+      </p>
+    </header>
+
+    <main class="settings-main">
+      <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
+      <p id="settings-error" class="dash-error" hidden></p>
+
+      <div class="settings-toolbar">
+        <button type="button" id="btn-save" class="toolbar-primary">Save all</button>
+        <button type="button" id="btn-reset">Reset to bundled JSON</button>
+        <button type="button" id="btn-export">Export bundle</button>
+        <label class="toolbar-file">
+          Import bundle
+          <input type="file" id="import-file" accept="application/json,.json" />
+        </label>
+      </div>
+
+      <section class="settings-section" aria-labelledby="h-profile">
+        <h2 id="h-profile">Profile &amp; goals</h2>
+        <div class="settings-grid">
+          <label>Athlete ID <input id="f-athlete-id" type="text" /></label>
+          <label>Display name <input id="f-display-name" type="text" /></label>
+          <label>Goal date <input id="f-goal-date" type="date" /></label>
+          <label>Goal label <input id="f-goal-label" type="text" /></label>
+          <label>Base macro volume <input id="f-base-vol" type="number" min="0" /></label>
+          <label>
+            Current phase
+            <select id="f-phase"></select>
+          </label>
+          <label>Coros fatigue (0–1) <input id="f-fatigue" type="number" min="0" max="1" step="0.01" /></label>
+          <label>Subjective default (1–5) <input id="f-subjective" type="number" min="1" max="5" step="1" /></label>
+          <label>
+            Default setup
+            <select id="f-pref-setup"></select>
+          </label>
+          <label>
+            Default discipline
+            <select id="f-pref-disc"></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="h-weekly">
+        <h2 id="h-weekly">Weekday defaults</h2>
+        <div class="settings-grid">
+          <label>
+            Default setup (other days)
+            <select id="f-wd-setup"></select>
+          </label>
+          <label>
+            Default discipline
+            <select id="f-wd-disc"></select>
+          </label>
+        </div>
+        <h3 class="settings-subh">Weekly rhythm</h3>
+        <p class="settings-help">Weekday: 0 = Sunday … 6 = Saturday (UTC from anchor date).</p>
+        <table class="settings-table" id="tbl-rhythm">
+          <thead>
+            <tr>
+              <th>Weekday</th>
+              <th>Setup</th>
+              <th>Discipline</th>
+              <th>Note</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-rhythm"></tbody>
+        </table>
+        <button type="button" id="btn-rhythm-add">Add rhythm row</button>
+      </section>
+
+      <section class="settings-section" aria-labelledby="h-history">
+        <h2 id="h-history">Load history</h2>
+        <table class="settings-table" id="tbl-history">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Daily load</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-history"></tbody>
+        </table>
+        <button type="button" id="btn-history-add">Add history row</button>
+      </section>
+
+      <section class="settings-section" aria-labelledby="h-engine">
+        <h2 id="h-engine">Engine thresholds</h2>
+        <div class="settings-grid">
+          <label>Recovery below (adjusted load) <input id="f-tier-rec" type="number" /></label>
+          <label>High above (adjusted load) <input id="f-tier-high" type="number" /></label>
+          <label>TSB deload threshold <input id="f-tsb-deload" type="number" /></label>
+          <label>TSB cap intensity threshold <input id="f-tsb-cap" type="number" /></label>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="h-setups">
+        <h2 id="h-setups">Setups</h2>
+        <table class="settings-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Label</th>
+              <th>Equipment tags (comma-separated)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-setups"></tbody>
+        </table>
+        <button type="button" id="btn-setup-add">Add setup</button>
+      </section>
+
+      <section class="settings-section" aria-labelledby="h-tags">
+        <h2 id="h-tags">Equipment tag catalog</h2>
+        <table class="settings-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Label</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-tags"></tbody>
+        </table>
+        <button type="button" id="btn-tag-add">Add tag</button>
+      </section>
+
+      <section class="settings-section" aria-labelledby="h-ex">
+        <h2 id="h-ex">Exercise library</h2>
+        <p class="settings-help">
+          Disciplines and primary engines come from bundled knowledge (read-only
+          here). Tag fields: comma-separated lists.
+        </p>
+        <table class="settings-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Discipline</th>
+              <th>Engine</th>
+              <th>Load units</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-exercises"></tbody>
+        </table>
+        <button type="button" id="btn-ex-add">Add exercise</button>
+      </section>
+    </main>
+
+    <dialog id="ex-dialog" class="ex-dialog">
+      <div class="stack ex-dialog-inner">
+        <h2 id="ex-dialog-title">Exercise</h2>
+        <input type="hidden" id="ex-edit-index" value="-1" />
+        <label>ID <input id="ex-id" required /></label>
+        <label>Name <input id="ex-name" required /></label>
+        <label>
+          Discipline
+          <select id="ex-discipline"></select>
+        </label>
+        <label>
+          Session role
+          <select id="ex-role">
+            <option value="warmup">warmup</option>
+            <option value="main">main</option>
+            <option value="cooldown">cooldown</option>
+          </select>
+        </label>
+        <label>
+          Primary engine
+          <select id="ex-engine"></select>
+        </label>
+        <label>Movement tags (comma) <input id="ex-mtags" type="text" /></label>
+        <label>Required equipment tags (comma) <input id="ex-etags" type="text" /></label>
+        <label>Substitution group <input id="ex-subgrp" type="text" /></label>
+        <label>Estimated load units <input id="ex-loadu" type="number" min="0" step="1" /></label>
+        <fieldset>
+          <legend>Dose template</legend>
+          <label>Sets <input id="ex-d-sets" type="number" min="0" /></label>
+          <label>Reps <input id="ex-d-reps" type="number" min="0" /></label>
+          <label>Time (min) <input id="ex-d-time" type="number" min="0" step="0.5" /></label>
+          <label>Sets (recovery) <input id="ex-d-srec" type="number" min="0" /></label>
+          <label>Notes <input id="ex-d-notes" type="text" /></label>
+        </fieldset>
+        <div class="dialog-actions">
+          <button type="button" id="ex-save">Save exercise</button>
+          <button type="button" id="ex-cancel">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="js/settings-ui.js"></script>
+  </body>
+</html>

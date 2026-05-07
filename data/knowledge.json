@@ -1,0 +1,353 @@
+{
+  "$schema": "training-knowledge/v1",
+  "disciplines": [
+    {
+      "id": "movement_prep",
+      "label": "Movement prep",
+      "intensity_metrics": [
+        { "id": "rpe", "unit": "1-10", "lower_is_harder": false }
+      ],
+      "load_coefficient": 0.4,
+      "required_equipment_tags": []
+    },
+    {
+      "id": "aerobic_endurance",
+      "label": "Aerobic Endurance",
+      "intensity_metrics": [
+        { "id": "pace", "unit": "min/km", "lower_is_harder": true },
+        { "id": "heart_rate", "unit": "bpm", "lower_is_harder": false },
+        { "id": "rpe", "unit": "1-10", "lower_is_harder": false }
+      ],
+      "load_coefficient": 1.0,
+      "required_equipment_tags": []
+    },
+    {
+      "id": "strength_power",
+      "label": "Strength / Power",
+      "intensity_metrics": [
+        { "id": "load", "unit": "kg", "lower_is_harder": false },
+        { "id": "rpe", "unit": "1-10", "lower_is_harder": false },
+        { "id": "velocity", "unit": "m/s", "lower_is_harder": false }
+      ],
+      "load_coefficient": 1.15,
+      "required_equipment_tags": ["strength_floor"]
+    },
+    {
+      "id": "water_conditioning",
+      "label": "Water Conditioning",
+      "intensity_metrics": [
+        { "id": "pace", "unit": "min/100m", "lower_is_harder": true },
+        { "id": "watts", "unit": "W", "lower_is_harder": false },
+        { "id": "rpe", "unit": "1-10", "lower_is_harder": false }
+      ],
+      "load_coefficient": 0.95,
+      "required_equipment_tags": ["pool_lane"]
+    }
+  ],
+  "primary_engines": [
+    { "id": "knee_dominant", "label": "Knee-dominant lower" },
+    { "id": "hip_dominant", "label": "Hip-dominant lower" },
+    { "id": "horizontal_push", "label": "Horizontal push" },
+    { "id": "horizontal_pull", "label": "Horizontal pull" },
+    { "id": "vertical_pull", "label": "Vertical pull" },
+    { "id": "aerobic_system", "label": "Aerobic engine" },
+    { "id": "anaerobic_lactic", "label": "Glycolytic" }
+  ],
+  "equipment_tags": [
+    { "id": "barbell", "label": "Barbell + plates" },
+    { "id": "rack", "label": "Power rack" },
+    { "id": "dumbbells", "label": "Dumbbells" },
+    { "id": "pool_lane", "label": "Pool lane" },
+    { "id": "pullup_bar", "label": "Pull-up bar" },
+    { "id": "kettlebell", "label": "Kettlebell" },
+    { "id": "bodyweight_only", "label": "Bodyweight" },
+    { "id": "strength_floor", "label": "Dryland strength area" },
+    { "id": "bike_trainer", "label": "Bike / trainer" },
+    { "id": "run_track", "label": "Track or safe run course" },
+    { "id": "cable_stack", "label": "Cable column / stack" }
+  ],
+  "setups": [
+    {
+      "id": "home_office",
+      "label": "Home office",
+      "available_equipment_tags": ["bodyweight_only", "dumbbells", "strength_floor"]
+    },
+    {
+      "id": "home_gym",
+      "label": "Home gym",
+      "available_equipment_tags": ["dumbbells", "kettlebell", "pullup_bar", "bodyweight_only", "strength_floor", "bike_trainer"]
+    },
+    {
+      "id": "commercial_gym",
+      "label": "Commercial gym",
+      "available_equipment_tags": ["barbell", "rack", "dumbbells", "pullup_bar", "kettlebell", "bodyweight_only", "strength_floor", "bike_trainer", "cable_stack"]
+    },
+    {
+      "id": "olympic_pool_deck",
+      "label": "Olympic pool",
+      "available_equipment_tags": ["pool_lane", "bodyweight_only", "dumbbells", "kettlebell"]
+    },
+    {
+      "id": "outdoor_run",
+      "label": "Outdoor run",
+      "available_equipment_tags": ["run_track", "bodyweight_only"]
+    }
+  ],
+  "front_office": {
+    "target_load_tiers": {
+      "recovery_below": 52,
+      "high_above": 88
+    },
+    "warmup_count": 2,
+    "cooldown_count": 1,
+    "recovery_exercise_cap": 6,
+    "setup_context_notes": {
+      "home_office": "Coach note: prioritize a clear movement lane, slow eccentrics, and single-leg options to save space. Keep implements close; reset foot position every set so you are not twisting into furniture.",
+      "olympic_pool_deck": "Coach note: on deck, keep hips tall during catch drills; enter the lane with a clean push-off. For pull buoy or paddle work, keep elbows higher than wrists through the catch.",
+      "commercial_gym": "Coach note: rack the bar at hip height before heavy squats; share space by working in pairs on accessories if the floor is busy.",
+      "home_gym": "Coach note: if ceiling height limits overhead work, bias horizontal presses and split stances.",
+      "outdoor_run": "Coach note: pick a repeatable surface; use perceived effort on undulating terrain instead of chasing pace on every rep."
+    },
+    "default_coach_note": "Coach note: quality first. If any movement sharpens pain, reduce range or load and finish the pattern with an easier variation."
+  },
+  "exercise_library": [
+    {
+      "id": "arm_circles_prep",
+      "name": "Arm circles and thoracic reach",
+      "discipline_id": "movement_prep",
+      "session_role": "warmup",
+      "primary_engine_id": "horizontal_push",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["bodyweight_only"],
+      "substitution_group": "shoulder_prep",
+      "estimated_load_units": 2,
+      "dose_template": { "sets": 2, "reps": 12, "notes": "Smooth arcs; add small thoracic extension between sets." }
+    },
+    {
+      "id": "hip_openers_flow",
+      "name": "Hip opener flow (lunge matrix, easy)",
+      "discipline_id": "movement_prep",
+      "session_role": "warmup",
+      "primary_engine_id": "hip_dominant",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["bodyweight_only"],
+      "substitution_group": "hip_prep",
+      "estimated_load_units": 3,
+      "dose_template": { "sets": 1, "time_min": 6 }
+    },
+    {
+      "id": "easy_walk_in_place",
+      "name": "Easy march and ankle rocks",
+      "discipline_id": "movement_prep",
+      "session_role": "cooldown",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["bodyweight_only"],
+      "substitution_group": "cooldown_general",
+      "estimated_load_units": 2,
+      "dose_template": { "sets": 1, "time_min": 5 }
+    },
+    {
+      "id": "cat_camel_recovery",
+      "name": "Cat–camel breathing",
+      "discipline_id": "movement_prep",
+      "session_role": "main",
+      "primary_engine_id": "hip_dominant",
+      "movement_tags": ["recovery_mobility"],
+      "required_equipment_tags": ["bodyweight_only"],
+      "substitution_group": "spine_mobility",
+      "estimated_load_units": 4,
+      "dose_template": {
+        "sets_recovery": 2,
+        "time_min": 5,
+        "recovery_notes": "Nasal breathing; small amplitude."
+      }
+    },
+    {
+      "id": "couch_stretch_recovery",
+      "name": "Hip flexor couch stretch",
+      "discipline_id": "movement_prep",
+      "session_role": "main",
+      "primary_engine_id": "hip_dominant",
+      "movement_tags": ["recovery_mobility"],
+      "required_equipment_tags": ["bodyweight_only"],
+      "substitution_group": "hip_mobility",
+      "estimated_load_units": 4,
+      "dose_template": { "sets_recovery": 2, "time_min": 4 }
+    },
+    {
+      "id": "thoracic_rotation_open_book",
+      "name": "Open book thoracic rotation",
+      "discipline_id": "movement_prep",
+      "session_role": "main",
+      "primary_engine_id": "horizontal_push",
+      "movement_tags": ["recovery_mobility"],
+      "required_equipment_tags": ["bodyweight_only"],
+      "substitution_group": "t_spine",
+      "estimated_load_units": 3,
+      "dose_template": { "sets_recovery": 2, "reps": 8 }
+    },
+    {
+      "id": "back_squat",
+      "name": "Back Squat",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "knee_dominant",
+      "movement_tags": ["general_hypertrophy"],
+      "required_equipment_tags": ["barbell", "rack"],
+      "substitution_group": "squat_pattern",
+      "estimated_load_units": 10,
+      "dose_template": { "sets": 4, "reps": 5, "notes": "Competition bar path; brace before walk-out." }
+    },
+    {
+      "id": "bulgarian_split_squat",
+      "name": "Bulgarian Split Squat",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "knee_dominant",
+      "movement_tags": ["sport_specific", "running_specific_strength"],
+      "required_equipment_tags": ["dumbbells"],
+      "substitution_group": "squat_pattern",
+      "estimated_load_units": 8,
+      "dose_template": { "sets": 3, "reps": 8 }
+    },
+    {
+      "id": "goblet_squat",
+      "name": "Goblet Squat",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "knee_dominant",
+      "movement_tags": ["general_hypertrophy"],
+      "required_equipment_tags": ["kettlebell"],
+      "substitution_group": "squat_pattern",
+      "estimated_load_units": 7,
+      "dose_template": { "sets": 3, "reps": 10 }
+    },
+    {
+      "id": "cable_row_stance",
+      "name": "Half-kneeling cable row",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "horizontal_pull",
+      "movement_tags": ["general_hypertrophy"],
+      "required_equipment_tags": ["cable_stack"],
+      "substitution_group": "row_pattern",
+      "estimated_load_units": 7,
+      "dose_template": { "sets": 3, "reps": 10 }
+    },
+    {
+      "id": "dumbbell_row",
+      "name": "Single-arm dumbbell row",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "horizontal_pull",
+      "movement_tags": ["sport_specific", "running_specific_strength"],
+      "required_equipment_tags": ["dumbbells"],
+      "substitution_group": "row_pattern",
+      "estimated_load_units": 7,
+      "dose_template": { "sets": 3, "reps": 10 }
+    },
+    {
+      "id": "tempo_run",
+      "name": "Tempo Run",
+      "discipline_id": "aerobic_endurance",
+      "session_role": "main",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["run_track"],
+      "substitution_group": "aerobic_steady",
+      "estimated_load_units": 12,
+      "dose_template": { "sets": 1, "time_min": 25 }
+    },
+    {
+      "id": "bike_tempo",
+      "name": "Bike Tempo",
+      "discipline_id": "aerobic_endurance",
+      "session_role": "main",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["general_hypertrophy"],
+      "required_equipment_tags": ["bike_trainer"],
+      "substitution_group": "aerobic_steady",
+      "estimated_load_units": 11,
+      "dose_template": { "sets": 1, "time_min": 30 }
+    },
+    {
+      "id": "pool_threshold_repeats",
+      "name": "Threshold repeats (pool)",
+      "discipline_id": "water_conditioning",
+      "session_role": "main",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "aerobic_steady",
+      "estimated_load_units": 13,
+      "dose_template": { "sets": 6, "reps": 100, "notes": "Reps as meters or yards per repeat; adjust in log." }
+    },
+    {
+      "id": "pool_scull_drill",
+      "name": "Sculling progression (front, mid, finish)",
+      "discipline_id": "water_conditioning",
+      "session_role": "warmup",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "swim_warmup",
+      "estimated_load_units": 3,
+      "dose_template": { "sets": 1, "time_min": 8 }
+    },
+    {
+      "id": "pool_recovery_breathing",
+      "name": "Easy swim with snorkel breathing ladder",
+      "discipline_id": "water_conditioning",
+      "session_role": "main",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["recovery_mobility"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "swim_recovery",
+      "estimated_load_units": 4,
+      "dose_template": { "sets_recovery": 1, "time_min": 12 }
+    },
+    {
+      "id": "pool_easy_swim_down",
+      "name": "Easy swim down",
+      "discipline_id": "water_conditioning",
+      "session_role": "cooldown",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "swim_cooldown",
+      "estimated_load_units": 2,
+      "dose_template": { "sets": 1, "time_min": 6 }
+    }
+  ],
+  "periodization": {
+    "default_macro_weekly_volume": 100,
+    "periodization_factors": {
+      "accumulation": 1.05,
+      "intensification": 0.92,
+      "deload": 0.65,
+      "race_specific": 1.0
+    }
+  },
+  "readiness_model": {
+    "subjective_scale_min": 1,
+    "subjective_scale_max": 5,
+    "fatigue_weight": 0.55,
+    "subjective_weight": 0.45,
+    "subjective_maps_to_unit_interval": true
+  },
+  "macrocycle_model": {
+    "ctl_time_constant_days": 42,
+    "atl_time_constant_days": 7,
+    "missed_day_load_assumption": 0
+  },
+  "specificity_model": {
+    "min_days_for_ramp": 180,
+    "weight_far_from_goal": 0.55,
+    "weight_at_goal": 1.0
+  },
+  "recovery_rules": {
+    "tsb_deload_threshold": -25,
+    "tsb_cap_intensity_threshold": -15
+  }
+}

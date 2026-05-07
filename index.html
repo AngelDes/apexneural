@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Training — dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body class="page-dashboard">
+    <header role="banner" class="dashboard-header">
+      <h1>Training dashboard</h1>
+      <p class="header-lead">
+        Data comes from <code>data/athlete.json</code> and
+        <code>data/knowledge.json</code> until you use the
+        <a href="settings.html">profile &amp; library editor</a> (saved in this
+        browser). Open <strong>Today’s session</strong> for the briefing and
+        workout flow.
+      </p>
+    </header>
+
+    <main class="dashboard-main">
+      <p id="dash-error" class="dash-error" hidden></p>
+
+      <section class="dashboard-hero" aria-labelledby="dash-hero-h">
+        <h2 id="dash-hero-h" class="visually-hidden">Primary action</h2>
+
+        <div class="dashboard-hero-row">
+          <section class="dashboard-hero-goals" aria-labelledby="dash-goals-h">
+            <div class="dashboard-card-visual" aria-hidden="true">
+              <svg
+                class="dashboard-card-visual-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                focusable="false"
+              >
+                <path
+                  d="M12 2.5 13.35 8.65 19.5 10 13.35 11.35 12 17.5 10.65 11.35 4.5 10 10.65 8.65 12 2.5Z"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <h3 id="dash-goals-h">Today’s goals</h3>
+            <ul id="dash-goals-list" class="dashboard-goals-list"></ul>
+          </section>
+
+          <section class="dashboard-hero-week" aria-labelledby="dash-week-h">
+            <div class="dashboard-card-visual" aria-hidden="true">
+              <svg
+                class="dashboard-card-visual-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                focusable="false"
+              >
+                <path
+                  d="M4 18h16M6 14h12M8 10h8M10 6h4"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <h3 id="dash-week-h">Past 7 days</h3>
+            <p id="dash-week-total" class="dashboard-week-total"></p>
+            <div id="dash-week-chart" class="dashboard-week-chart"></div>
+            <p id="dash-week-chart-caption" class="dashboard-week-chart-caption">
+              Daily load (UTC), taller bar = higher load.
+            </p>
+          </section>
+        </div>
+
+        <p class="dashboard-cta-wrap">
+          <a class="dashboard-cta" href="session.html">Start today’s session</a>
+        </p>
+        <p class="dashboard-cta-wrap dashboard-cta-secondary">
+          <a class="dashboard-link-secondary" href="settings.html"
+            >Profile &amp; library (editor)<span
+              class="dashboard-link-arrow"
+              aria-hidden="true"
+            >→</span></a>
+        </p>
+      </section>
+
+      <div class="dashboard-grid" role="list">
+        <article class="dashboard-card" aria-labelledby="card-goal-h">
+          <h2 id="card-goal-h">Goal</h2>
+          <p class="dashboard-card-label" id="dash-goal-label">—</p>
+          <p class="dashboard-metric">
+            <mark id="dash-goal-date">—</mark>
+          </p>
+          <p class="dashboard-card-meta">
+            <span id="dash-days">—</span> out
+          </p>
+        </article>
+
+        <article class="dashboard-card" aria-labelledby="card-stress-h">
+          <h2 id="card-stress-h">Stress balance</h2>
+          <p class="dashboard-card-meta">Anchor: today (UTC)</p>
+          <dl class="dashboard-dl">
+            <dt>TSB</dt>
+            <dd><mark id="dash-tsb">—</mark></dd>
+            <dt>CTL</dt>
+            <dd><mark id="dash-ctl">—</mark></dd>
+            <dt>ATL</dt>
+            <dd><mark id="dash-atl">—</mark></dd>
+          </dl>
+        </article>
+
+        <article class="dashboard-card" aria-labelledby="card-phase-h">
+          <h2 id="card-phase-h">Phase</h2>
+          <p class="dashboard-metric">
+            <mark id="dash-phase">—</mark>
+          </p>
+          <p class="dashboard-card-meta">From athlete profile</p>
+        </article>
+
+        <article class="dashboard-card" id="dash-last-row" aria-labelledby="card-last-h">
+          <h2 id="card-last-h">Last logged day</h2>
+          <p class="dashboard-metric">
+            <mark id="dash-last-date">—</mark>
+          </p>
+          <p>
+            Load: <strong id="dash-last-load">—</strong>
+          </p>
+          <p class="dashboard-card-meta" id="dash-last-notes">—</p>
+        </article>
+
+        <article class="dashboard-card dashboard-card-wide" aria-labelledby="card-lib-h">
+          <h2 id="card-lib-h">Library snapshot</h2>
+          <p id="dash-library" class="dashboard-card-meta">—</p>
+          <p class="dashboard-card-meta">
+            Extend via the <a href="settings.html">library editor</a> or bundled JSON.
+          </p>
+        </article>
+      </div>
+    </main>
+
+    <script type="module" src="js/dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "athlete_id": "demo-athlete-1",
+  "display_name": "Demo Athlete",
+  "goal_date": "2026-06-21",
+  "goal_label": "A-priority race (June 2026)",
+  "base_macro_weekly_volume": 95,
+  "current_phase": "accumulation",
+  "coros_fatigue": 0.32,
+  "subjective_readiness_1_to_5": 4,
+  "history": [
+    { "date": "2026-05-01", "daily_load": 48, "notes": "full day" },
+    { "date": "2026-05-02", "daily_load": 52 },
+    { "date": "2026-05-03", "daily_load": 0, "notes": "missed — travel" },
+    { "date": "2026-05-04", "daily_load": 35 },
+    { "date": "2026-05-05", "daily_load": 60 },
+    { "date": "2026-05-06", "daily_load": 22 }
+  ],
+  "preferences": {
+    "default_setup_id": "commercial_gym",
+    "default_discipline_id": "strength_power"
+  },
+  "weekly_rhythm": [
+    {
+      "weekday": 2,
+      "note": "Tuesday — usual pool day",
+      "discipline_id": "water_conditioning",
+      "setup_id": "olympic_pool_deck"
+    },
+    {
+      "weekday": 4,
+      "note": "Thursday — gym strength",
+      "discipline_id": "strength_power",
+      "setup_id": "commercial_gym"
+    },
+    {
+      "weekday": 6,
+      "note": "Saturday — long run",
+      "discipline_id": "aerobic_endurance",
+      "setup_id": "outdoor_run"
+    }
+  ],
+  "weekday_default": {
+    "default_setup_id": "home_office",
+    "default_discipline_id": "strength_power"
+  }
+}

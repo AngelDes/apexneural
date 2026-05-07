@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Training — session</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <header role="banner">
+      <p class="header-nav">
+        <a href="index.html">Dashboard</a>
+        ·
+        <a href="settings.html">Profile &amp; library</a>
+        · Data: <code>data/knowledge.json</code>,
+        <code>data/athlete.json</code> (serve over HTTP).
+      </p>
+    </header>
+
+    <main id="app-main">
+      <p id="load-error" hidden></p>
+
+      <section id="active-session" hidden>
+        <p id="ritual-status" role="status" aria-live="assertive"></p>
+        <h1 id="session-goal-headline">Session goal</h1>
+
+        <article id="workout-card" hidden aria-labelledby="workout-heading">
+          <h2 id="workout-heading" class="visually-hidden">Workout</h2>
+
+          <section id="why-hook-section" aria-labelledby="why-hook-h">
+            <h3 id="why-hook-h">Why this session</h3>
+            <p id="why-hook-text"></p>
+            <p id="why-engine-line"></p>
+          </section>
+
+          <section id="coach-in-card" aria-labelledby="coach-in-h">
+            <h3 id="coach-in-h">Coach’s note</h3>
+            <p id="coach-text"></p>
+          </section>
+
+          <p id="session-mode-line"></p>
+
+          <section id="wrap-warmup" aria-labelledby="warmup-h">
+            <h3 id="warmup-h">Warm-up</h3>
+            <div id="warmup-host" class="stack"></div>
+            <p id="warmup-done-summary" hidden></p>
+            <button type="button" id="btn-warmup-complete" hidden>
+              Warm-up complete
+            </button>
+          </section>
+
+          <section id="wrap-main" hidden aria-labelledby="main-h">
+            <h3 id="main-h">Main set</h3>
+            <div id="main-host" class="stack"></div>
+            <button type="button" id="btn-main-complete" hidden>
+              Main set complete
+            </button>
+          </section>
+
+          <section id="wrap-cooldown" hidden aria-labelledby="cool-h">
+            <h3 id="cool-h">Cool-down</h3>
+            <div id="cooldown-host" class="stack"></div>
+            <button type="button" id="btn-cooldown-complete" hidden>
+              Cool-down complete
+            </button>
+          </section>
+        </article>
+
+        <section id="complete-section" class="stack" hidden aria-labelledby="complete-h">
+          <h2 id="complete-h">Session complete</h2>
+          <p id="ritual-hint">
+            Finishing exports your summary and history snippet so the loop
+            closes.
+          </p>
+          <label for="daily-load-override">
+            Daily load for history (optional override)
+            <input id="daily-load-override" type="number" min="0" step="1" />
+          </label>
+          <p id="daily-load-hint"></p>
+          <button type="button" id="finish-session">
+            <kbd>Finish</kbd> — log session
+          </button>
+          <label for="session-summary-text">Session summary (Apple Notes)</label>
+          <textarea id="session-summary-text" rows="10" readonly></textarea>
+          <button type="button" id="copy-summary">Copy summary again</button>
+          <h3>History merge JSON</h3>
+          <pre id="history-json-out" tabindex="0"></pre>
+          <button type="button" id="download-history-json">Download history snippet</button>
+        </section>
+      </section>
+
+      <section id="briefing-area" aria-labelledby="briefing-h">
+        <h2 id="briefing-h" class="visually-hidden">Morning briefing</h2>
+        <p id="morning-headline"></p>
+        <p id="prediction-note"></p>
+
+        <div class="stack">
+          <label for="subjective-range">
+            Subjective readiness
+            <output id="subjective-out" for="subjective-range">4</output>
+            <input
+              id="subjective-range"
+              type="range"
+              min="1"
+              max="5"
+              step="1"
+              value="4"
+              aria-valuemin="1"
+              aria-valuemax="5"
+            />
+          </label>
+          <p id="ghost-preview-line" aria-live="polite"></p>
+        </div>
+
+        <p>
+          <button type="button" id="lets-go">Let’s Go</button>
+        </p>
+
+        <details id="checkin-drawer">
+          <summary>Adjust today’s inputs</summary>
+          <form id="checkin-form" class="stack">
+            <fieldset>
+              <legend>Equipment setup</legend>
+              <label for="setup-select">
+                Current setup
+                <select id="setup-select" required></select>
+              </label>
+            </fieldset>
+            <fieldset>
+              <legend>Session focus</legend>
+              <label for="discipline-select">
+                Discipline
+                <select id="discipline-select" required></select>
+              </label>
+            </fieldset>
+            <fieldset>
+              <legend>Planning inputs (engine)</legend>
+              <div class="row">
+                <label for="coros-fatigue">
+                  Coros fatigue (0–1)
+                  <input
+                    id="coros-fatigue"
+                    type="number"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                  />
+                </label>
+                <label for="anchor-date">
+                  Anchor date
+                  <input id="anchor-date" type="date" />
+                </label>
+                <label for="goal-date">
+                  Goal date
+                  <input id="goal-date" type="date" />
+                </label>
+              </div>
+              <div class="row">
+                <label for="base-volume">
+                  Base macro volume
+                  <input id="base-volume" type="number" min="0" step="1" />
+                </label>
+                <label for="phase-select">
+                  Phase
+                  <select id="phase-select"></select>
+                </label>
+              </div>
+              <dl id="engine-readout"></dl>
+            </fieldset>
+            <button type="submit" id="checkin-submit">Rebuild from drawer</button>
+          </form>
+        </details>
+      </section>
+
+      <dialog id="swap-dialog" aria-labelledby="swap-dialog-title">
+        <div class="stack">
+          <h2 id="swap-dialog-title">Swap exercise</h2>
+          <p id="swap-dialog-context"></p>
+          <div id="swap-alternatives" class="stack"></div>
+          <button type="button" id="swap-dialog-close">Close</button>
+        </div>
+      </dialog>
+    </main>
+
+    <script type="module" src="js/front-office.js"></script>
+  </body>
+</html>
