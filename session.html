@@ -189,6 +189,11 @@
             />
           </label>
           <p id="ghost-preview-line" aria-live="polite"></p>
+          <div
+            id="ghost-preview-chart"
+            class="ghost-preview-chart"
+            hidden
+          ></div>
         </div>
 
         <p class="session-briefing-cta">
@@ -196,43 +201,61 @@
         </p>
 
         <details id="checkin-drawer" class="checkin-drawer">
-          <summary class="checkin-drawer-summary">Adjust today’s inputs</summary>
+          <summary class="checkin-drawer-summary">Adjust Session Settings</summary>
           <form id="checkin-form" class="stack checkin-form">
             <fieldset class="checkin-fieldset">
-              <legend class="checkin-legend">Equipment setup</legend>
-              <label class="checkin-label" for="setup-select">
-                <span class="checkin-label-text">Current setup</span>
-                <select id="setup-select" required></select>
-              </label>
-            </fieldset>
-            <fieldset class="checkin-fieldset">
-              <legend class="checkin-legend">Session focus</legend>
-              <label class="checkin-label" for="discipline-select">
-                <span class="checkin-label-text">Discipline</span>
-                <select id="discipline-select" required></select>
-              </label>
+              <legend class="visually-hidden">Setup and focus</legend>
+              <div class="checkin-session-pair">
+                <label class="checkin-label" for="setup-select">
+                  <span class="checkin-label-text">Setup</span>
+                  <select id="setup-select" required></select>
+                </label>
+                <label class="checkin-label" for="discipline-select">
+                  <span class="checkin-label-text">Focus</span>
+                  <select id="discipline-select" required></select>
+                </label>
+              </div>
             </fieldset>
             <fieldset class="checkin-fieldset">
               <legend class="checkin-legend">Planning inputs (engine)</legend>
-              <div class="checkin-field-grid checkin-field-grid--triple">
-                <label class="checkin-label" for="coros-fatigue">
-                  <span class="checkin-label-text">Coros fatigue (0–1)</span>
+              <div
+                class="checkin-info-row"
+                role="group"
+                aria-label="Current planning snapshot"
+              >
+                <div class="checkin-info-card">
+                  <span class="checkin-info-label">Coros fatigue</span>
                   <input
                     id="coros-fatigue"
+                    class="checkin-info-value"
                     type="number"
                     min="0"
                     max="1"
                     step="0.01"
+                    readonly
+                    tabindex="-1"
                   />
-                </label>
-                <label class="checkin-label" for="anchor-date">
-                  <span class="checkin-label-text">Anchor date</span>
-                  <input id="anchor-date" type="date" />
-                </label>
-                <label class="checkin-label" for="goal-date">
-                  <span class="checkin-label-text">Goal date</span>
-                  <input id="goal-date" type="date" />
-                </label>
+                </div>
+                <div class="checkin-info-card">
+                  <span class="checkin-info-label">Anchor date</span>
+                  <input
+                    id="anchor-date"
+                    class="checkin-info-value"
+                    type="date"
+                    readonly
+                    tabindex="-1"
+                  />
+                </div>
+                <div class="checkin-info-card">
+                  <span class="checkin-info-label">Goal date</span>
+                  <input
+                    id="goal-date"
+                    class="checkin-info-value"
+                    type="date"
+                    readonly
+                    tabindex="-1"
+                  />
+                </div>
               </div>
               <div class="checkin-field-grid checkin-field-grid--double">
                 <label class="checkin-label" for="base-volume">
@@ -244,11 +267,25 @@
                   <select id="phase-select"></select>
                 </label>
               </div>
-              <dl id="engine-readout" class="checkin-readout" aria-label="Engine readout"></dl>
+              <div class="checkin-advanced">
+                <input
+                  type="checkbox"
+                  id="checkin-show-advanced"
+                  class="visually-hidden"
+                  aria-controls="engine-readout"
+                />
+                <label for="checkin-show-advanced" class="checkin-advanced-label">
+                  Show advanced data
+                </label>
+                <div class="checkin-readout-shell">
+                  <dl
+                    id="engine-readout"
+                    class="checkin-readout"
+                    aria-label="Engine readout"
+                  ></dl>
+                </div>
+              </div>
             </fieldset>
-            <button type="submit" id="checkin-submit" class="checkin-submit">
-              Rebuild from drawer
-            </button>
           </form>
         </details>
       </section>

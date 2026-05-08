@@ -30,6 +30,14 @@ export function todayYmd() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function escapeHtmlAttr(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 export function createSessionPartner($) {
   const state = {
     knowledge: null,
@@ -376,6 +384,86 @@ export function createSessionPartner($) {
     applyWeeklyPrediction();
   }
 
+  function renderGhostPreviewChart(m, preview) {
+    const host = $("ghost-preview-chart");
+    if (!host) return;
+    const tiers = state.knowledge.front_office?.target_load_tiers || {};
+    const low = Number(tiers.recovery_below) || 52;
+    const hi = Number(tiers.high_above) || 88;
+    const t = m.targetLoad;
+    const a = preview.adjustedTarget;
+    if (!Number.isFinite(t) || !Number.isFinite(a)) {
+      host.innerHTML = "";
+      host.hidden = true;
+      return;
+    }
+    const maxScale = Math.max(96, t, a, hi + 2) * 1.05;
+    const pad = 10;
+    const plotW = 300;
+    const xAt = (v) =>
+      pad + (Math.min(Math.max(v, 0), maxScale) / maxScale) * plotW;
+    let xT = xAt(t);
+    let xA = xAt(a);
+    if (Math.abs(xT - xA) < 4 && Math.abs(t - a) > 0.05) {
+      xA += a <= t ? -4 : 4;
+      xA = Math.min(pad + plotW, Math.max(pad, xA));
+    }
+    const x0 = pad;
+    const xL = xAt(low);
+    const xH = xAt(hi);
+    const xMax = pad + plotW;
+    const yBand = 11;
+    const hBand = 9;
+    const yLine = 25;
+    const vbH = 34;
+    const aria = `Load scale 0–${maxScale.toFixed(
+      0
+    )}: recovery threshold ${low}, high threshold ${hi}. Target ${t.toFixed(
+      1
+    )}, adjusted ${a.toFixed(1)}.`;
+    const safeAria = escapeHtmlAttr(aria);
+    const bridge =
+      Math.abs(t - a) > 0.05
+        ? `<line class="gpc-bridge" x1="${xT}" y1="17" x2="${xA}" y2="17" />`
+        : "";
+    host.innerHTML = `
+      <svg class="gpc-svg" viewBox="0 0 320 ${vbH}" role="img" aria-label="${safeAria}">
+        <title>${safeAria}</title>
+        <rect class="gpc-band-low" x="${x0}" y="${yBand}" width="${Math.max(
+      0,
+      xL - x0
+    )}" height="${hBand}" rx="2" />
+        <rect class="gpc-band-mid" x="${xL}" y="${yBand}" width="${Math.max(
+      0,
+      xH - xL
+    )}" height="${hBand}" rx="2" />
+        <rect class="gpc-band-high" x="${xH}" y="${yBand}" width="${Math.max(
+      0,
+      xMax - xH
+    )}" height="${hBand}" rx="2" />
+        <line class="gpc-tick" x1="${xL}" y1="7" x2="${xL}" y2="${yLine + 3}" />
+        <line class="gpc-tick" x1="${xH}" y1="7" x2="${xH}" y2="${yLine + 3}" />
+        <line class="gpc-baseline" x1="${x0}" y1="${yLine}" x2="${xMax}" y2="${yLine}" />
+        ${bridge}
+        <line class="gpc-target" x1="${xT}" y1="9" x2="${xT}" y2="${yLine}" />
+        <line class="gpc-adjusted" x1="${xA}" y1="7" x2="${xA}" y2="${yLine + 3}" />
+        <text class="gpc-label" x="${xL}" y="7" text-anchor="middle">${low}</text>
+        <text class="gpc-label" x="${xH}" y="7" text-anchor="middle">${hi}</text>
+      </svg>
+      <div class="ghost-preview-chart-legend">
+        <span class="gpc-legend-target">Target <strong>${t.toFixed(
+          1
+        )}</strong></span>
+        <span class="gpc-legend-adj">Adjusted <strong>${a.toFixed(
+          1
+        )}</strong></span>
+        <span>Subjective <strong>${m.subjective}/5</strong></span>
+        <span>Readiness <strong>${m.readinessScore.toFixed(2)}</strong></span>
+      </div>
+    `;
+    host.hidden = false;
+  }
+
   function updateMorningAndGhost() {
     if (!state.knowledge) return;
     const m = computeEngineMetrics();
@@ -398,6 +486,7 @@ export function createSessionPartner($) {
       .replace(/adjusted ([0-9.]+)/, "adjusted <mark>$1</mark>")
       .replace(/Readiness ([0-9.]+)/, "Readiness <mark>$1</mark>");
     renderEngineReadout(m);
+    renderGhostPreviewChart(m, preview);
   }
 
   function renderSessionModeLine(w) {
@@ -560,11 +649,6 @@ export function createSessionPartner($) {
     goalHead.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function onCheckInSubmit(ev) {
-    ev.preventDefault();
-    buildSessionFromCheckIn();
-  }
-
   function onFinishSession() {
     gatherActuals();
     const setup = getSetup();
@@ -701,7 +785,9 @@ export function createSessionPartner($) {
     });
 
     $("lets-go").addEventListener("click", () => buildSessionFromCheckIn());
-    $("checkin-form").addEventListener("submit", onCheckInSubmit);
+    $("checkin-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+    });
     $("btn-warmup-complete").addEventListener("click", onWarmupComplete);
     $("btn-main-complete").addEventListener("click", onMainComplete);
     $("btn-cooldown-complete").addEventListener("click", onCooldownComplete);
