@@ -64,9 +64,8 @@
             <a class="app-breadcrumb-link" href="settings.html">Profile &amp; library</a>
           </div>
         </nav>
-        <p class="app-session-data">
-          Data: <code>data/knowledge.json</code>,
-          <code>data/athlete.json</code> (serve over HTTP).
+        <p class="app-session-data app-session-data--soft">
+          Your profile and library load when you open this page.
         </p>
       </div>
 
@@ -119,20 +118,30 @@
         <section id="complete-section" class="stack" hidden aria-labelledby="complete-h">
           <h2 id="complete-h">Session complete</h2>
           <p id="ritual-hint">
-            Finishing exports your summary and history snippet so the loop
-            closes.
+            Finishing saves the day to your history and prepares an export you can
+            paste into notes.
           </p>
           <label for="daily-load-override">
-            Daily load for history (optional override)
+            Training volume for history (optional override)
             <input id="daily-load-override" type="number" min="0" step="1" />
           </label>
           <p id="daily-load-hint"></p>
           <button type="button" id="finish-session">
-            <kbd>Finish</kbd> — log session
+            Finish and log session
           </button>
-          <label for="session-summary-text">Session summary (Apple Notes)</label>
-          <textarea id="session-summary-text" rows="10" readonly></textarea>
-          <button type="button" id="copy-summary">Copy summary again</button>
+          <label for="session-summary-text">Notes summary</label>
+          <textarea id="session-summary-text" rows="14" readonly></textarea>
+          <button type="button" id="copy-summary">Copy notes summary</button>
+          <details class="coros-export-details">
+            <summary class="coros-export-summary">Optional: structured export</summary>
+            <p class="coros-export-hint">
+              For tools that expect key=value lines. Most people can ignore this.
+            </p>
+            <pre id="coros-manual-export" class="coros-manual-pre" tabindex="0"></pre>
+            <button type="button" id="copy-coros-block" class="coros-export-copy">
+              Copy structured block
+            </button>
+          </details>
           <h3>History merge JSON</h3>
           <pre id="history-json-out" tabindex="0"></pre>
           <button type="button" id="download-history-json">Download history snippet</button>
@@ -169,55 +178,80 @@
           <div class="session-briefing-intro">
             <h2 id="briefing-h" class="session-eyebrow-heading">Morning briefing</h2>
             <p id="morning-headline" class="session-briefing-title"></p>
-            <p id="prediction-note" class="session-briefing-sub"></p>
+            <p id="session-intent-line" class="session-intent-line"></p>
+            <div
+              id="session-effort-bar"
+              class="session-effort-bar"
+              role="group"
+              aria-label="Effort zones"
+            ></div>
+            <p class="session-briefing-cta">
+              <button
+                type="button"
+                id="session-start"
+                class="dashboard-cta session-start-cta session-start-anim"
+              >
+                <span
+                  class="session-start-anim__line session-start-anim__line--left"
+                  aria-hidden="true"
+                ></span>
+                <span
+                  class="session-start-anim__line session-start-anim__line--right"
+                  aria-hidden="true"
+                ></span>
+                <span class="session-start-anim__text">Start Session</span>
+                <span class="session-start-anim__drow1" aria-hidden="true"></span>
+                <span class="session-start-anim__drow2" aria-hidden="true"></span>
+              </button>
+            </p>
           </div>
         </div>
 
-        <div class="stack session-briefing-controls">
-          <label for="subjective-range">
-            Subjective readiness
-            <output id="subjective-out" for="subjective-range">4</output>
-            <input
-              id="subjective-range"
-              type="range"
-              min="1"
-              max="5"
-              step="1"
-              value="4"
-              aria-valuemin="1"
-              aria-valuemax="5"
-            />
-          </label>
-          <p id="ghost-preview-line" aria-live="polite"></p>
-          <div
-            id="ghost-preview-chart"
-            class="ghost-preview-chart"
-            hidden
-          ></div>
-        </div>
-
-        <p class="session-briefing-cta">
-          <button type="button" id="lets-go" class="dashboard-cta">Let’s Go</button>
-        </p>
-
-        <details id="checkin-drawer" class="checkin-drawer">
-          <summary class="checkin-drawer-summary">Adjust Session Settings</summary>
+        <details id="advanced-stats" class="checkin-drawer">
+          <summary class="checkin-drawer-summary">Session settings</summary>
+          <p id="prediction-note" class="session-briefing-sub session-briefing-sub--in-drawer"></p>
+          <div class="stack session-briefing-controls">
+            <label for="subjective-range">
+              How you feel today
+              <output id="subjective-out" for="subjective-range">Medium</output>
+              <input
+                id="subjective-range"
+                type="range"
+                min="1"
+                max="5"
+                step="1"
+                value="4"
+                aria-valuemin="1"
+                aria-valuemax="5"
+              />
+            </label>
+          </div>
           <form id="checkin-form" class="stack checkin-form">
             <fieldset class="checkin-fieldset">
               <legend class="visually-hidden">Setup and focus</legend>
               <div class="checkin-session-pair">
-                <label class="checkin-label" for="setup-select">
-                  <span class="checkin-label-text">Setup</span>
-                  <select id="setup-select" required></select>
+                <label class="checkin-label">
+                  <span class="checkin-label-text" id="setup-select-label">Setup</span>
+                  <div
+                    id="setup-select"
+                    class="phase-tag-group"
+                    role="radiogroup"
+                    aria-labelledby="setup-select-label"
+                  ></div>
                 </label>
-                <label class="checkin-label" for="discipline-select">
-                  <span class="checkin-label-text">Focus</span>
-                  <select id="discipline-select" required></select>
+                <label class="checkin-label">
+                  <span class="checkin-label-text" id="discipline-select-label">Focus</span>
+                  <div
+                    id="discipline-select"
+                    class="phase-tag-group"
+                    role="radiogroup"
+                    aria-labelledby="discipline-select-label"
+                  ></div>
                 </label>
               </div>
             </fieldset>
             <fieldset class="checkin-fieldset">
-              <legend class="checkin-legend">Planning inputs (engine)</legend>
+              <legend class="visually-hidden">Planning inputs for the engine</legend>
               <div
                 class="checkin-info-row"
                 role="group"
@@ -262,9 +296,14 @@
                   <span class="checkin-label-text">Base macro volume</span>
                   <input id="base-volume" type="number" min="0" step="1" />
                 </label>
-                <label class="checkin-label" for="phase-select">
-                  <span class="checkin-label-text">Phase</span>
-                  <select id="phase-select"></select>
+                <label class="checkin-label">
+                  <span class="checkin-label-text" id="phase-select-label">Phase</span>
+                  <div
+                    id="phase-select"
+                    class="phase-tag-group"
+                    role="radiogroup"
+                    aria-labelledby="phase-select-label"
+                  ></div>
                 </label>
               </div>
               <div class="checkin-advanced">
@@ -275,7 +314,7 @@
                   aria-controls="engine-readout"
                 />
                 <label for="checkin-show-advanced" class="checkin-advanced-label">
-                  Show advanced data
+                  Show engine math (CTL, TSB, loads, …)
                 </label>
                 <div class="checkin-readout-shell">
                   <dl

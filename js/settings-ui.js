@@ -5,6 +5,7 @@ import {
   deepClone
 } from "./storage.js";
 import { downloadJson } from "./export-formats.js";
+import { getPhaseTagsValue, renderPhaseTags } from "./phase-tags.js";
 
 function $(id) {
   return document.getElementById(id);
@@ -41,7 +42,7 @@ function readProfileFromDom() {
   a.goal_date = $("f-goal-date").value;
   a.goal_label = $("f-goal-label").value.trim();
   a.base_macro_weekly_volume = Number($("f-base-vol").value) || 0;
-  a.current_phase = $("f-phase").value;
+  a.current_phase = getPhaseTagsValue($("f-phase"));
   a.coros_fatigue = Number($("f-fatigue").value);
   a.subjective_readiness_1_to_5 = Number($("f-subjective").value);
   a.preferences = a.preferences || {};
@@ -414,15 +415,10 @@ function renderProfileFields() {
   $("f-subjective").value = String(a.subjective_readiness_1_to_5 ?? 4);
 
   const phases = Object.keys(k.periodization?.periodization_factors || {});
-  const phaseSel = $("f-phase");
-  phaseSel.innerHTML = "";
-  phases.forEach((p) => {
-    const o = document.createElement("option");
-    o.value = p;
-    o.textContent = p;
-    phaseSel.appendChild(o);
+  renderPhaseTags($("f-phase"), phases, a.current_phase || phases[0], {
+    name: "settings-phase",
+    idPrefix: "f-phase"
   });
-  phaseSel.value = a.current_phase || phases[0];
 
   const setups = k.setups || [];
   const discs = (k.disciplines || []).filter((d) => d.id !== "movement_prep");

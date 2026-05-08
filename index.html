@@ -148,8 +148,8 @@
             <p id="dash-week-total" class="dashboard-week-total"></p>
             <div id="dash-week-chart" class="dashboard-week-chart"></div>
             <p id="dash-week-chart-caption" class="dashboard-week-chart-caption">
-              Daily load (UTC). Orange rises from the bottom of each pill by that
-              day’s share of this week’s max; the % sits on that same level.
+              Relative volume this week (UTC). Bar height shows how busy each day
+              was compared to the strongest day in this window — no load numbers on the card.
             </p>
           </section>
           </div>
@@ -169,16 +169,9 @@
         </article>
 
         <article class="dashboard-card" aria-labelledby="card-stress-h">
-          <h2 id="card-stress-h">Stress balance</h2>
-          <p class="dashboard-card-meta">Anchor: today (UTC)</p>
-          <dl class="dashboard-dl">
-            <dt>TSB</dt>
-            <dd><mark id="dash-tsb">—</mark></dd>
-            <dt>CTL</dt>
-            <dd><mark id="dash-ctl">—</mark></dd>
-            <dt>ATL</dt>
-            <dd><mark id="dash-atl">—</mark></dd>
-          </dl>
+          <h2 id="card-stress-h">How you’re trending</h2>
+          <p class="dashboard-card-meta">From your recent training log (UTC)</p>
+          <p id="dash-readiness" class="dashboard-readiness-blurb"></p>
         </article>
 
         <article class="dashboard-card" aria-labelledby="card-phase-h">
@@ -195,7 +188,8 @@
             <mark id="dash-last-date">—</mark>
           </p>
           <p>
-            Load: <strong id="dash-last-load">—</strong>
+            <span class="dashboard-last-load-label">Session volume</span>
+            <strong id="dash-last-load" class="dashboard-last-load-qual">—</strong>
           </p>
           <p class="dashboard-card-meta" id="dash-last-notes">—</p>
         </article>

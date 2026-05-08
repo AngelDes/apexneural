@@ -95,8 +95,13 @@
           <label>Goal label <input id="f-goal-label" type="text" /></label>
           <label>Base macro volume <input id="f-base-vol" type="number" min="0" /></label>
           <label>
-            Current phase
-            <select id="f-phase"></select>
+            <span id="f-phase-label">Current phase</span>
+            <div
+              id="f-phase"
+              class="phase-tag-group"
+              role="radiogroup"
+              aria-labelledby="f-phase-label"
+            ></div>
           </label>
           <label>Coros fatigue (0–1) <input id="f-fatigue" type="number" min="0" max="1" step="0.01" /></label>
           <label>Subjective default (1–5) <input id="f-subjective" type="number" min="1" max="5" step="1" /></label>

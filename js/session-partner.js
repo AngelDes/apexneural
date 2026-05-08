@@ -7,7 +7,6 @@ import { computeStressBalance } from "./macrocycle.js";
 import { computeSpecificityWeight, daysBetweenUtc } from "./specificity.js";
 import {
   buildStructuredWorkout,
-  buildSessionWhyLine,
   createWorkoutBlock,
   previewSessionLoadState
 } from "./workout-builder.js";
@@ -16,26 +15,21 @@ import {
   listPivotAlternativesDifferentEquipment
 } from "./pivot.js";
 import { equipmentTagSignature } from "./constraints.js";
-import { buildSessionSummaryText } from "./session-summary.js";
+import { buildSessionSummaryText, buildCorosStructuredExport } from "./session-summary.js";
 import { downloadJson } from "./export-formats.js";
 import {
-  buildMorningHeadline,
-  buildGhostPreviewLine,
+  buildHumanReadinessHeadlineHtml,
+  buildTodayFocusLine,
   buildSessionGoalHeadline,
   buildPhysiologicalWhyHook,
+  buildSessionWhyQualitative,
+  effortPinFraction,
   predictSetupDiscipline
 } from "./briefing.js";
+import { getTagGroupValue, renderPhaseTags, renderOptionTags, setTagGroupValue } from "./phase-tags.js";
 
 export function todayYmd() {
   return new Date().toISOString().slice(0, 10);
-}
-
-function escapeHtmlAttr(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
 }
 
 export function createSessionPartner($) {
@@ -50,12 +44,12 @@ export function createSessionPartner($) {
   };
 
   function getSetup() {
-    const id = $("setup-select").value;
+    const id = getTagGroupValue($("setup-select"));
     return state.knowledge.setups.find((s) => s.id === id);
   }
 
   function getDiscipline() {
-    const id = $("discipline-select").value;
+    const id = getTagGroupValue($("discipline-select"));
     return state.knowledge.disciplines.find((d) => d.id === id);
   }
 
@@ -63,8 +57,13 @@ export function createSessionPartner($) {
     return Number($("subjective-range").value);
   }
 
+  function subjectiveWord(n) {
+    const labels = ["", "Very low", "Low", "Medium", "High", "Very high"];
+    return labels[Number(n)] || "Medium";
+  }
+
   function syncSubjectiveOutput() {
-    $("subjective-out").textContent = String(getSubjective());
+    $("subjective-out").textContent = subjectiveWord(getSubjective());
   }
 
   function computeEngineMetrics() {
@@ -77,7 +76,7 @@ export function createSessionPartner($) {
       { corosFatigue01: fatigue, subjective1to5: subjective },
       model
     );
-    const periodKey = $("phase-select").value;
+    const periodKey = getTagGroupValue($("phase-select"));
     const periodFactor =
       state.knowledge.periodization.periodization_factors[periodKey] ?? 1;
     const baseVol =
@@ -341,127 +340,73 @@ export function createSessionPartner($) {
   function applyWeeklyPrediction() {
     const anchor = $("anchor-date").value || todayYmd();
     const pred = predictSetupDiscipline(state.athlete, anchor);
-    if (pred.setup_id) $("setup-select").value = pred.setup_id;
-    if (pred.discipline_id) $("discipline-select").value = pred.discipline_id;
+    if (pred.setup_id) setTagGroupValue($("setup-select"), pred.setup_id);
+    if (pred.discipline_id) setTagGroupValue($("discipline-select"), pred.discipline_id);
     state.lastPredictionSource =
       pred.source === "weekly_rhythm"
-        ? "Pre-filled from weekly_rhythm for this anchor weekday."
-        : "Pre-filled from weekday_default / preferences.";
+        ? "Setup and focus were suggested from your weekly rhythm for today."
+        : "Setup and focus use your saved defaults.";
     $("prediction-note").textContent = state.lastPredictionSource;
   }
 
   function populateSelects() {
     const k = state.knowledge;
-    const setupSel = $("setup-select");
-    setupSel.innerHTML = "";
-    k.setups.forEach((s) => {
-      const o = document.createElement("option");
-      o.value = s.id;
-      o.textContent = s.label;
-      setupSel.appendChild(o);
-    });
+    const setupItems = k.setups.map((s) => ({ id: s.id, label: s.label }));
+    renderOptionTags(
+      $("setup-select"),
+      setupItems,
+      state.athlete.preferences?.default_setup_id ?? "",
+      {
+        name: "session-setup",
+        idPrefix: "setup-select",
+        required: true
+      }
+    );
 
-    const discSel = $("discipline-select");
-    discSel.innerHTML = "";
-    k.disciplines.forEach((d) => {
-      if (d.id === "movement_prep") return;
-      const o = document.createElement("option");
-      o.value = d.id;
-      o.textContent = d.label;
-      discSel.appendChild(o);
-    });
+    const discItems = k.disciplines
+      .filter((d) => d.id !== "movement_prep")
+      .map((d) => ({ id: d.id, label: d.label }));
+    renderOptionTags(
+      $("discipline-select"),
+      discItems,
+      state.athlete.preferences?.default_discipline_id ?? "",
+      {
+        name: "session-discipline",
+        idPrefix: "discipline-select",
+        required: true
+      }
+    );
 
-    const phaseSel = $("phase-select");
-    phaseSel.innerHTML = "";
-    Object.keys(k.periodization.periodization_factors).forEach((key) => {
-      const o = document.createElement("option");
-      o.value = key;
-      o.textContent = key;
-      phaseSel.appendChild(o);
+    const phaseKeys = Object.keys(k.periodization.periodization_factors);
+    renderPhaseTags($("phase-select"), phaseKeys, state.athlete.current_phase || "accumulation", {
+      name: "session-phase",
+      idPrefix: "phase-select"
     });
-    phaseSel.value = state.athlete.current_phase || "accumulation";
 
     applyWeeklyPrediction();
   }
 
-  function renderGhostPreviewChart(m, preview) {
-    const host = $("ghost-preview-chart");
+  function renderSessionEffortBar(m, preview) {
+    const host = $("session-effort-bar");
     if (!host) return;
-    const tiers = state.knowledge.front_office?.target_load_tiers || {};
-    const low = Number(tiers.recovery_below) || 52;
-    const hi = Number(tiers.high_above) || 88;
-    const t = m.targetLoad;
-    const a = preview.adjustedTarget;
-    if (!Number.isFinite(t) || !Number.isFinite(a)) {
-      host.innerHTML = "";
-      host.hidden = true;
-      return;
-    }
-    const maxScale = Math.max(96, t, a, hi + 2) * 1.05;
-    const pad = 10;
-    const plotW = 300;
-    const xAt = (v) =>
-      pad + (Math.min(Math.max(v, 0), maxScale) / maxScale) * plotW;
-    let xT = xAt(t);
-    let xA = xAt(a);
-    if (Math.abs(xT - xA) < 4 && Math.abs(t - a) > 0.05) {
-      xA += a <= t ? -4 : 4;
-      xA = Math.min(pad + plotW, Math.max(pad, xA));
-    }
-    const x0 = pad;
-    const xL = xAt(low);
-    const xH = xAt(hi);
-    const xMax = pad + plotW;
-    const yBand = 11;
-    const hBand = 9;
-    const yLine = 25;
-    const vbH = 34;
-    const aria = `Load scale 0–${maxScale.toFixed(
-      0
-    )}: recovery threshold ${low}, high threshold ${hi}. Target ${t.toFixed(
-      1
-    )}, adjusted ${a.toFixed(1)}.`;
-    const safeAria = escapeHtmlAttr(aria);
-    const bridge =
-      Math.abs(t - a) > 0.05
-        ? `<line class="gpc-bridge" x1="${xT}" y1="17" x2="${xA}" y2="17" />`
-        : "";
+    const pin = effortPinFraction(m, preview);
+    const pct = Math.round(pin * 1000) / 10;
+    let zone = "Build";
+    if (pin < 0.34) zone = "Recovery";
+    else if (pin > 0.66) zone = "Peak";
     host.innerHTML = `
-      <svg class="gpc-svg" viewBox="0 0 320 ${vbH}" role="img" aria-label="${safeAria}">
-        <title>${safeAria}</title>
-        <rect class="gpc-band-low" x="${x0}" y="${yBand}" width="${Math.max(
-      0,
-      xL - x0
-    )}" height="${hBand}" rx="2" />
-        <rect class="gpc-band-mid" x="${xL}" y="${yBand}" width="${Math.max(
-      0,
-      xH - xL
-    )}" height="${hBand}" rx="2" />
-        <rect class="gpc-band-high" x="${xH}" y="${yBand}" width="${Math.max(
-      0,
-      xMax - xH
-    )}" height="${hBand}" rx="2" />
-        <line class="gpc-tick" x1="${xL}" y1="7" x2="${xL}" y2="${yLine + 3}" />
-        <line class="gpc-tick" x1="${xH}" y1="7" x2="${xH}" y2="${yLine + 3}" />
-        <line class="gpc-baseline" x1="${x0}" y1="${yLine}" x2="${xMax}" y2="${yLine}" />
-        ${bridge}
-        <line class="gpc-target" x1="${xT}" y1="9" x2="${xT}" y2="${yLine}" />
-        <line class="gpc-adjusted" x1="${xA}" y1="7" x2="${xA}" y2="${yLine + 3}" />
-        <text class="gpc-label" x="${xL}" y="7" text-anchor="middle">${low}</text>
-        <text class="gpc-label" x="${xH}" y="7" text-anchor="middle">${hi}</text>
-      </svg>
-      <div class="ghost-preview-chart-legend">
-        <span class="gpc-legend-target">Target <strong>${t.toFixed(
-          1
-        )}</strong></span>
-        <span class="gpc-legend-adj">Adjusted <strong>${a.toFixed(
-          1
-        )}</strong></span>
-        <span>Subjective <strong>${m.subjective}/5</strong></span>
-        <span>Readiness <strong>${m.readinessScore.toFixed(2)}</strong></span>
+      <div class="effort-bar-track" aria-hidden="true">
+        <span class="effort-zone effort-zone--recovery" title="Recovery — low effort"></span>
+        <span class="effort-zone effort-zone--build" title="Build — standard training"></span>
+        <span class="effort-zone effort-zone--peak" title="Peak — max effort"></span>
+        <span class="effort-pin" style="left:${pct}%"><span class="effort-pin-dot"></span></span>
       </div>
+      <p class="effort-bar-caption"><span class="effort-you-here">You are here</span> · ${zone} zone</p>
     `;
-    host.hidden = false;
+    host.setAttribute(
+      "aria-label",
+      `Effort zones: recovery, build, and peak. You are here in the ${zone} zone.`
+    );
   }
 
   function updateMorningAndGhost() {
@@ -474,19 +419,17 @@ export function createSessionPartner($) {
       recoveryRules: state.knowledge.recovery_rules,
       knowledge: state.knowledge
     });
-    const mh = buildMorningHeadline(m, preview, state.knowledge);
-    $("morning-headline").innerHTML = mh.replace(
-      /TSB \(([^)]+)\)/,
-      "TSB (<mark>$1</mark>)"
+    $("morning-headline").innerHTML = buildHumanReadinessHeadlineHtml(
+      m.stress.tsb
     );
-    const ghost = buildGhostPreviewLine(m, preview, state.knowledge);
-    $("ghost-preview-line").innerHTML = ghost
-      .replace(/subjective (\d)\/5/, "subjective <mark>$1</mark>/5")
-      .replace(/target load ([0-9.]+)/, "target load <mark>$1</mark>")
-      .replace(/adjusted ([0-9.]+)/, "adjusted <mark>$1</mark>")
-      .replace(/Readiness ([0-9.]+)/, "Readiness <mark>$1</mark>");
+    const discipline = getDiscipline();
+    $("session-intent-line").textContent = buildTodayFocusLine(
+      discipline.label,
+      preview,
+      state.knowledge
+    );
+    renderSessionEffortBar(m, preview);
     renderEngineReadout(m);
-    renderGhostPreviewChart(m, preview);
   }
 
   function renderSessionModeLine(w) {
@@ -495,23 +438,19 @@ export function createSessionPartner($) {
       el.textContent = w.message;
       return;
     }
-    el.innerHTML = "";
-    el.append("Session mode ");
-    const m1 = document.createElement("mark");
-    m1.textContent = w.session_mode;
-    el.appendChild(m1);
-    el.append(" · Load tier ");
-    const m2 = document.createElement("mark");
-    m2.textContent = w.load_tier;
-    el.appendChild(m2);
-    el.append(" · Adjusted target ");
-    const m3 = document.createElement("mark");
-    m3.textContent = w.adjustedTarget.toFixed(1);
-    el.appendChild(m3);
-    el.append(" · Intensity scale ");
-    const m4 = document.createElement("mark");
-    m4.textContent = String(w.intensityScale);
-    el.appendChild(m4);
+    const mode =
+      w.session_mode === "recovery_mobility"
+        ? "Recovery and mobility"
+        : w.load_tier === "high"
+          ? "High-output session"
+          : "Standard training day";
+    const effort =
+      w.load_tier === "recovery"
+        ? "Light effort"
+        : w.load_tier === "high"
+          ? "Peak effort range"
+          : "Moderate effort range";
+    el.textContent = `Today's shape: ${mode} · ${effort}.`;
   }
 
   function initPhaseProgression() {
@@ -553,7 +492,7 @@ export function createSessionPartner($) {
     $("btn-warmup-complete").hidden = true;
     const sum = $("warmup-done-summary");
     sum.hidden = false;
-    sum.textContent = `Warm-up complete (${w.warmup.length} segments).`;
+    sum.textContent = "Warm-up complete — moving into the main set.";
     $("wrap-main").hidden = false;
     $("btn-main-complete").hidden = false;
     renderPhase($("main-host"), w.main, { showSwap: true });
@@ -583,9 +522,12 @@ export function createSessionPartner($) {
     state.phaseUi = "ready_finish";
     $("complete-section").hidden = false;
     $("daily-load-override").value = "";
-    $("daily-load-hint").textContent = `Suggested daily_load from planned units: ${defaultDailyLoad()}`;
+    $("daily-load-hint").textContent =
+      "Suggested logging follows what you planned in this session. Override only if today felt very different.";
     $("session-summary-text").value = "";
     $("history-json-out").textContent = "";
+    const corosEl = $("coros-manual-export");
+    if (corosEl) corosEl.textContent = "";
     $("complete-section").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -610,7 +552,7 @@ export function createSessionPartner($) {
 
     $("active-session").hidden = false;
     $("workout-card").hidden = false;
-    $("checkin-drawer").open = false;
+    $("advanced-stats").open = false;
 
     const goalHead = $("session-goal-headline");
     goalHead.textContent = buildSessionGoalHeadline(discipline, w);
@@ -636,12 +578,11 @@ export function createSessionPartner($) {
       return;
     }
 
-    $("why-engine-line").textContent = buildSessionWhyLine({
+    $("why-engine-line").textContent = buildSessionWhyQualitative({
       tsb: state.metrics.stress.tsb,
       periodKey: state.metrics.periodKey,
       sessionMode: w.session_mode,
-      loadTier: w.load_tier,
-      specificityWeight: state.metrics.specificityWeight
+      loadTier: w.load_tier
     });
     $("coach-text").textContent = coachNoteForSetup(setup.id);
     renderSessionModeLine(w);
@@ -674,6 +615,17 @@ export function createSessionPartner($) {
       actualByBlockId: state.actualByBlockId
     });
     $("session-summary-text").value = summary;
+
+    const corosBlock = buildCorosStructuredExport(
+      state.metrics.anchor,
+      discipline.id,
+      state.workout.warmup,
+      state.workout.main,
+      state.workout.cooldown,
+      state.actualByBlockId
+    );
+    const corosPre = $("coros-manual-export");
+    if (corosPre) corosPre.textContent = corosBlock;
 
     const historyEntry = {
       date: state.metrics.anchor,
@@ -727,6 +679,12 @@ export function createSessionPartner($) {
       /* ignore */
     }
     $("complete-section").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function onCopyCorosBlock() {
+    const pre = $("coros-manual-export");
+    if (!pre || !pre.textContent.trim()) return;
+    navigator.clipboard.writeText(pre.textContent).catch(() => {});
   }
 
   function onCopySummary() {
@@ -784,7 +742,9 @@ export function createSessionPartner($) {
       updateMorningAndGhost();
     });
 
-    $("lets-go").addEventListener("click", () => buildSessionFromCheckIn());
+    $("session-start").addEventListener("click", () =>
+      buildSessionFromCheckIn()
+    );
     $("checkin-form").addEventListener("submit", (ev) => {
       ev.preventDefault();
     });
@@ -793,6 +753,8 @@ export function createSessionPartner($) {
     $("btn-cooldown-complete").addEventListener("click", onCooldownComplete);
     $("finish-session").addEventListener("click", onFinishSession);
     $("copy-summary").addEventListener("click", onCopySummary);
+    const copyCoros = $("copy-coros-block");
+    if (copyCoros) copyCoros.addEventListener("click", onCopyCorosBlock);
     $("download-history-json").addEventListener("click", onDownloadHistory);
     wirePlanningInputSync();
     $("swap-dialog-close").addEventListener("click", () => $("swap-dialog").close());

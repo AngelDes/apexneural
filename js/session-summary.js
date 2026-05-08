@@ -11,6 +11,18 @@ function doseLine(dose) {
   return parts.join(" · ");
 }
 
+function friendlySessionMode(mode) {
+  if (!mode) return "—";
+  const map = {
+    recovery_mobility: "Recovery and mobility",
+    strength_power: "Strength and power",
+    aerobic_endurance: "Aerobic endurance",
+    water_conditioning: "Water conditioning"
+  };
+  if (map[mode]) return map[mode];
+  return mode.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 function blockLine(block, actual) {
   const planned = doseLine(block.dose);
   const a = actual || {};
@@ -19,13 +31,13 @@ function blockLine(block, actual) {
   const wVal = a.actual_weight_kg;
   const tVal = a.actual_time_min;
   if (repVal !== undefined && repVal !== null && String(repVal) !== "")
-    actualBits.push(`reps ${repVal}`);
+    actualBits.push(`${repVal} reps`);
   if (wVal !== undefined && wVal !== null && String(wVal) !== "")
-    actualBits.push(`weight_kg ${wVal}`);
+    actualBits.push(`${wVal} kg`);
   if (tVal !== undefined && tVal !== null && String(tVal) !== "")
-    actualBits.push(`time_min ${tVal}`);
-  const actualStr = actualBits.length ? `Actual: ${actualBits.join(", ")}` : "";
-  return `- ${block.name} (${block.exercise_id})\n  Planned: ${planned}${actualStr ? `\n  ${actualStr}` : ""}`;
+    actualBits.push(`${tVal} min`);
+  const actualStr = actualBits.length ? `Logged: ${actualBits.join(" · ")}` : "";
+  return `• ${block.name}\n  Planned: ${planned}${actualStr ? `\n  ${actualStr}` : ""}`;
 }
 
 export function buildSessionSummaryText({
@@ -43,9 +55,9 @@ export function buildSessionSummaryText({
 }) {
   const lines = [];
   lines.push(`Training session — ${sessionDate}`);
-  lines.push(`Setup: ${setupLabel}`);
-  lines.push(`Discipline: ${disciplineLabel}`);
-  lines.push(`Session mode: ${sessionMode}`);
+  lines.push(`Where: ${setupLabel}`);
+  lines.push(`Focus: ${disciplineLabel}`);
+  lines.push(`Session shape: ${friendlySessionMode(sessionMode)}`);
   lines.push("");
   lines.push("Why this session:");
   lines.push(whyLine);
@@ -71,16 +83,13 @@ export function buildSessionSummaryText({
       lines.push(blockLine(b, actualByBlockId[b.block_uid]));
     });
   }
-  lines.push("");
-  lines.push("--- Coros manual log (structured text) ---");
-  lines.push(buildCorosManualPlainLines(sessionDate, disciplineId, warmup, main, cooldown, actualByBlockId));
   return lines.join("\n");
 }
 
 /**
- * Line-oriented block suitable for pasting into a manual workout entry.
+ * Machine-oriented lines for optional watch / import workflows.
  */
-function buildCorosManualPlainLines(
+export function buildCorosStructuredExport(
   sessionDate,
   disciplineId,
   warmup,

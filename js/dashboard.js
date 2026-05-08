@@ -1,7 +1,7 @@
 import { loadAppData } from "./storage.js";
 import { computeStressBalance } from "./macrocycle.js";
 import { daysBetweenUtc } from "./specificity.js";
-import { predictSetupDiscipline } from "./briefing.js";
+import { predictSetupDiscipline, buildHumanReadinessHeadlineHtml } from "./briefing.js";
 
 function todayYmd() {
   return new Date().toISOString().slice(0, 10);
@@ -54,15 +54,20 @@ function renderTodaysGoals(athlete, knowledge, anchor, daysToGoal) {
 
   const raceBody =
     daysToGoal > 0
-      ? `${athlete.goal_label || "Goal"} — <mark>${daysToGoal} days</mark> out`
+      ? `${athlete.goal_label || "Your goal"} is still ahead — keep rhythm and recovery honest.`
       : daysToGoal === 0
-        ? `<mark>Goal day</mark>`
-        : `Past goal date — stay consistent on recovery and habits.`;
+        ? `<mark>Goal day</mark> — stay present and trust the prep.`
+        : `Past the goal date — consistency and recovery still earn the next breakthrough.`;
+
+  const plannedSource =
+    pred.source === "weekly_rhythm"
+      ? "from your weekly plan"
+      : "from your saved defaults";
 
   const structuredItems = [
     {
       label: "Planned focus",
-      body: `${discLabel} at <mark>${setupLabel}</mark> (${pred.source === "weekly_rhythm" ? "weekly rhythm" : "default"})`
+      body: `${discLabel} at <mark>${setupLabel}</mark> (${plannedSource})`
     },
     {
       label: "Phase",
@@ -100,7 +105,6 @@ function renderWeekSummary(athlete, anchor) {
   const histMap = buildHistoryMap(athlete.history);
   const chartRoot = $("dash-week-chart");
   chartRoot.innerHTML = "";
-  let total = 0;
   let daysWithData = 0;
   /** @type {{ ymd: string; load: number | null; notes: string; shortDay: string; longLabel: string }[]} */
   const entries = [];
@@ -111,7 +115,6 @@ function renderWeekSummary(athlete, anchor) {
     const load =
       row && typeof row.daily_load === "number" ? row.daily_load : null;
     if (load != null) {
-      total += load;
       daysWithData += 1;
     }
     const notes =
@@ -133,11 +136,11 @@ function renderWeekSummary(athlete, anchor) {
     chartRoot.removeAttribute("aria-label");
     chartRoot.removeAttribute("aria-describedby");
     totalEl.textContent =
-      "No load entries in this 7-day window — log a session to build the picture.";
+      "No sessions logged in this 7-day window yet — start a session to build the picture.";
     const empty = document.createElement("p");
     empty.className = "dashboard-week-chart-empty";
     empty.textContent =
-      "Chart appears after at least one day has a load value in history.";
+      "Bars appear after at least one day has a training entry in history.";
     chartRoot.appendChild(empty);
     return;
   }
@@ -145,7 +148,7 @@ function renderWeekSummary(athlete, anchor) {
   chartRoot.setAttribute("role", "img");
   chartRoot.setAttribute("aria-describedby", "dash-week-chart-caption");
 
-  totalEl.innerHTML = `<span class="dashboard-week-total-kicker">Week load</span> <span class="dashboard-week-total-nums"><mark>${total}</mark> total · <mark>${daysWithData}</mark> logged days</span><span class="dashboard-week-total-meta"> UTC window ending today</span>`;
+  totalEl.textContent = `You logged training on ${daysWithData} of the last 7 days (UTC).`;
 
   const numericLoads = entries
     .filter((e) => e.load != null)
@@ -160,8 +163,8 @@ function renderWeekSummary(athlete, anchor) {
     const col = document.createElement("div");
     col.className = "dashboard-week-bar-col";
     const titleBits = [e.longLabel];
-    if (e.load != null) titleBits.push(`load ${e.load}`);
-    else titleBits.push("no load logged");
+    if (e.load != null) titleBits.push("training logged");
+    else titleBits.push("rest day");
     if (e.notes) titleBits.push(e.notes);
     col.title = titleBits.join(" · ");
 
@@ -178,15 +181,7 @@ function renderWeekSummary(athlete, anchor) {
       if (pct >= 100) {
         fill.classList.add("is-full");
       }
-      const metric = document.createElement("div");
-      metric.className = "dashboard-week-bar-metric";
-      const badge = document.createElement("span");
-      badge.className = "dashboard-week-bar-badge";
-      badge.textContent = `${pct}%`;
-      badge.style.bottom = `${pct}%`;
-      metric.appendChild(badge);
       track.appendChild(fill);
-      track.appendChild(metric);
     }
 
     const label = document.createElement("span");
@@ -198,7 +193,7 @@ function renderWeekSummary(athlete, anchor) {
       e.load == null
         ? "dashboard-week-bar-value is-missing"
         : "dashboard-week-bar-value";
-    val.textContent = e.load == null ? "—" : String(e.load);
+    val.textContent = e.load == null ? "—" : "·";
 
     col.append(track, label, val);
 
@@ -206,7 +201,7 @@ function renderWeekSummary(athlete, anchor) {
     ariaParts.push(
       e.load == null
         ? `${e.longLabel}: no entry${e.notes ? `; ${e.notes}` : ""}`
-        : `${e.longLabel}: ${e.load}${e.notes ? `; ${e.notes}` : ""}`
+        : `${e.longLabel}: training day${e.notes ? `; ${e.notes}` : ""}`
     );
   }
 
@@ -252,14 +247,18 @@ async function init() {
   $("dash-days").textContent =
     daysToGoal > 0 ? `${daysToGoal} days` : daysToGoal === 0 ? "Goal day" : "Past goal";
   $("dash-phase").textContent = athlete.current_phase || "—";
-  $("dash-tsb").textContent = stress.tsb.toFixed(1);
-  $("dash-ctl").textContent = stress.ctl.toFixed(1);
-  $("dash-atl").textContent = stress.atl.toFixed(1);
+  $("dash-readiness").innerHTML = buildHumanReadinessHeadlineHtml(stress.tsb);
 
   if (last) {
     $("dash-last-date").textContent = last.date;
-    $("dash-last-load").textContent =
-      typeof last.daily_load === "number" ? String(last.daily_load) : "—";
+    const raw = last.daily_load;
+    let qual = "—";
+    if (typeof raw === "number" && Number.isFinite(raw)) {
+      if (raw < 40) qual = "Light day";
+      else if (raw < 70) qual = "Moderate day";
+      else qual = "Heavier day";
+    }
+    $("dash-last-load").textContent = qual;
     $("dash-last-notes").textContent = last.notes || "—";
   } else {
     $("dash-last-row").hidden = true;
