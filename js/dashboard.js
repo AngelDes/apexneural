@@ -52,28 +52,48 @@ function renderTodaysGoals(athlete, knowledge, anchor, daysToGoal) {
   const setupLabel = setup?.label || pred.setup_id || "—";
   const discLabel = disc?.label || pred.discipline_id || "—";
 
-  const items = [
-    `<strong>Planned focus</strong>: ${discLabel} at <mark>${setupLabel}</mark> (${pred.source === "weekly_rhythm" ? "weekly rhythm" : "default"})`,
-    `<strong>Phase</strong>: <mark>${athlete.current_phase || "—"}</mark> — match session intent to this block of training.`,
+  const raceBody =
     daysToGoal > 0
-      ? `<strong>Race lens</strong>: ${athlete.goal_label || "Goal"} — <mark>${daysToGoal} days</mark> out`
+      ? `${athlete.goal_label || "Goal"} — <mark>${daysToGoal} days</mark> out`
       : daysToGoal === 0
-        ? `<strong>Race lens</strong>: <mark>Goal day</mark>`
-        : `<strong>Race lens</strong>: past goal date — stay consistent on recovery and habits.`
+        ? `<mark>Goal day</mark>`
+        : `Past goal date — stay consistent on recovery and habits.`;
+
+  const structuredItems = [
+    {
+      label: "Planned focus",
+      body: `${discLabel} at <mark>${setupLabel}</mark> (${pred.source === "weekly_rhythm" ? "weekly rhythm" : "default"})`
+    },
+    {
+      label: "Phase",
+      body: `<mark>${athlete.current_phase || "—"}</mark> — match session intent to this block of training.`
+    },
+    {
+      label: "Race lens",
+      body: raceBody
+    }
   ];
+
+  for (const row of structuredItems) {
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="dashboard-goal-stack"><span class="dashboard-goal-label">${row.label}</span><span class="dashboard-goal-text">${row.body}</span></div>`;
+    ul.appendChild(li);
+  }
 
   if (Array.isArray(athlete.today_goals) && athlete.today_goals.length) {
     athlete.today_goals.forEach((g) => {
-      items.push(typeof g === "string" ? g : String(g));
+      const li = document.createElement("li");
+      li.className = "dashboard-goal-item--plain";
+      const wrap = document.createElement("div");
+      wrap.className = "dashboard-goal-stack";
+      const span = document.createElement("span");
+      span.className = "dashboard-goal-text";
+      span.textContent = typeof g === "string" ? g : String(g);
+      wrap.appendChild(span);
+      li.appendChild(wrap);
+      ul.appendChild(li);
     });
   }
-
-  items.forEach((html, idx) => {
-    const li = document.createElement("li");
-    if (idx < 3) li.innerHTML = html;
-    else li.textContent = html;
-    ul.appendChild(li);
-  });
 }
 
 function renderWeekSummary(athlete, anchor) {
@@ -147,16 +167,27 @@ function renderWeekSummary(athlete, anchor) {
 
     const track = document.createElement("div");
     track.className = "dashboard-week-bar-track";
-    const fill = document.createElement("div");
-    fill.className = "dashboard-week-bar-fill";
     if (e.load == null) {
-      fill.classList.add("is-empty");
-      fill.style.height = "6%";
+      track.classList.add("is-empty");
     } else {
+      track.classList.add("has-load");
       const pct = Math.round((e.load / maxLoad) * 100);
-      fill.style.height = `${Math.max(pct, 6)}%`;
+      const fill = document.createElement("div");
+      fill.className = "dashboard-week-bar-fill";
+      fill.style.height = `${pct}%`;
+      if (pct >= 100) {
+        fill.classList.add("is-full");
+      }
+      const metric = document.createElement("div");
+      metric.className = "dashboard-week-bar-metric";
+      const badge = document.createElement("span");
+      badge.className = "dashboard-week-bar-badge";
+      badge.textContent = `${pct}%`;
+      badge.style.bottom = `${pct}%`;
+      metric.appendChild(badge);
+      track.appendChild(fill);
+      track.appendChild(metric);
     }
-    track.appendChild(fill);
 
     const label = document.createElement("span");
     label.className = "dashboard-week-bar-label";
@@ -169,20 +200,13 @@ function renderWeekSummary(athlete, anchor) {
         : "dashboard-week-bar-value";
     val.textContent = e.load == null ? "—" : String(e.load);
 
-    if (e.notes) {
-      const hint = document.createElement("span");
-      hint.className = "dashboard-week-bar-hint";
-      hint.setAttribute("aria-hidden", "true");
-      hint.textContent = "i";
-      hint.title = e.notes;
-      col.append(track, label, val, hint);
-    } else {
-      col.append(track, label, val);
-    }
+    col.append(track, label, val);
 
     inner.appendChild(col);
     ariaParts.push(
-      e.load == null ? `${e.longLabel}: no entry` : `${e.longLabel}: ${e.load}`
+      e.load == null
+        ? `${e.longLabel}: no entry${e.notes ? `; ${e.notes}` : ""}`
+        : `${e.longLabel}: ${e.load}${e.notes ? `; ${e.notes}` : ""}`
     );
   }
 
@@ -213,6 +237,15 @@ async function init() {
 
   renderTodaysGoals(athlete, knowledge, anchor, daysToGoal);
   renderWeekSummary(athlete, anchor);
+
+  const welcomeHeading = $("dash-welcome-h");
+  if (welcomeHeading) {
+    const name =
+      athlete.display_name && String(athlete.display_name).trim();
+    welcomeHeading.textContent = name
+      ? `Welcome back, ${name}`
+      : "Welcome back";
+  }
 
   $("dash-goal-label").textContent = athlete.goal_label || "Goal";
   $("dash-goal-date").textContent = athlete.goal_date;

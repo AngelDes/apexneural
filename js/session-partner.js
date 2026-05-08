@@ -121,14 +121,17 @@ export function createSessionPartner($) {
       ["Days to goal", String(m.daysToGoal)]
     ];
     for (const [dt, dd] of rows) {
+      const row = document.createElement("div");
+      row.className = "checkin-readout-row";
       const dti = document.createElement("dt");
       dti.textContent = dt;
       const ddi = document.createElement("dd");
       const mk = document.createElement("mark");
       mk.textContent = dd;
       ddi.appendChild(mk);
-      dl.appendChild(dti);
-      dl.appendChild(ddi);
+      row.appendChild(dti);
+      row.appendChild(ddi);
+      dl.appendChild(row);
     }
   }
 

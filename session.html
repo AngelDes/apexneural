@@ -10,21 +10,65 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500&display=swap"
       rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/primeicons/primeicons.css"
+    />
     <link rel="stylesheet" href="css/app.css" />
   </head>
-  <body>
-    <header role="banner">
-      <p class="header-nav">
-        <a href="index.html">Dashboard</a>
-        ·
-        <a href="settings.html">Profile &amp; library</a>
-        · Data: <code>data/knowledge.json</code>,
-        <code>data/athlete.json</code> (serve over HTTP).
-      </p>
+  <body class="page-session">
+    <div id="dot-field-bg" class="dot-field-bg" aria-hidden="true"></div>
+    <header role="banner" class="app-navbar">
+      <div class="app-navbar-inner">
+        <a class="app-navbar-brand" href="index.html" aria-label="Training home">
+          <span class="app-navbar-mark" aria-hidden="true">
+            <svg
+              class="app-navbar-mark-icon"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+            >
+              <path
+                d="M12 2.2c.8 2.1 2.6 3.8 2.6 6.4 0 1.4-.5 2.7-1.4 3.7.3-1.9-.4-3.8-2-5.1-1.7 1.4-2.6 3.8-1.1 6.2-1.8-.7-3.1-2.4-3.1-4.5 0-2.5 2.1-4.5 5-6.7Z"
+                fill="currentColor"
+              />
+              <path
+                d="M12 11.2c1.2 1.1 2 2.6 2 4.3 0 3.3-2.7 5.5-5.5 5.5S3 18.8 3 15.5c0-2.1 1.2-3.9 3-4.8-.2.5-.3 1-.3 1.5 0 2.5 2 4.3 4.3 4.3 2.6 0 4.5-2.1 4.5-4.8 0-.9-.2-1.7-.5-2.5Z"
+                fill="currentColor"
+                opacity="0.88"
+              />
+            </svg>
+          </span>
+          <span class="app-navbar-wordmark">training</span>
+        </a>
+        <nav class="app-navbar-actions" aria-label="Primary">
+          <a class="app-navbar-link" href="settings.html">
+            <span class="app-navbar-link-icon pi pi-user" aria-hidden="true"></span>
+            <span class="app-navbar-link-label">Profile</span>
+          </a>
+        </nav>
+      </div>
     </header>
 
-    <main id="app-main">
-      <p id="load-error" hidden></p>
+    <main id="app-main" class="session-main">
+      <div class="session-intro">
+        <p id="load-error" class="dash-error" hidden></p>
+        <nav class="app-breadcrumb" aria-label="Navigation">
+          <span class="app-breadcrumb-accent" aria-hidden="true"></span>
+          <div class="app-breadcrumb-body">
+            <a class="app-breadcrumb-link" href="index.html">Dashboard</a>
+            <span class="app-breadcrumb-sep" aria-hidden="true">·</span>
+            <a class="app-breadcrumb-link" href="settings.html">Profile &amp; library</a>
+          </div>
+        </nav>
+        <p class="app-session-data">
+          Data: <code>data/knowledge.json</code>,
+          <code>data/athlete.json</code> (serve over HTTP).
+        </p>
+      </div>
 
       <section id="active-session" hidden>
         <p id="ritual-status" role="status" aria-live="assertive"></p>
@@ -95,12 +139,41 @@
         </section>
       </section>
 
-      <section id="briefing-area" aria-labelledby="briefing-h">
-        <h2 id="briefing-h" class="visually-hidden">Morning briefing</h2>
-        <p id="morning-headline"></p>
-        <p id="prediction-note"></p>
+      <section id="briefing-area" class="session-briefing-card" aria-labelledby="briefing-h">
+        <div class="session-briefing-head">
+          <div class="dashboard-card-visual" aria-hidden="true">
+            <svg
+              class="dashboard-card-visual-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="4"
+                stroke="currentColor"
+                stroke-width="1.25"
+              />
+              <path
+                d="M12 2.5v2M12 19.5v2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M2.5 12h2M19.5 12h2M4.5 19.5l1.4-1.4M18.1 5.9l1.4-1.4"
+                stroke="currentColor"
+                stroke-width="1.25"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div class="session-briefing-intro">
+            <h2 id="briefing-h" class="session-eyebrow-heading">Morning briefing</h2>
+            <p id="morning-headline" class="session-briefing-title"></p>
+            <p id="prediction-note" class="session-briefing-sub"></p>
+          </div>
+        </div>
 
-        <div class="stack">
+        <div class="stack session-briefing-controls">
           <label for="subjective-range">
             Subjective readiness
             <output id="subjective-out" for="subjective-range">4</output>
@@ -118,32 +191,32 @@
           <p id="ghost-preview-line" aria-live="polite"></p>
         </div>
 
-        <p>
-          <button type="button" id="lets-go">Let’s Go</button>
+        <p class="session-briefing-cta">
+          <button type="button" id="lets-go" class="dashboard-cta">Let’s Go</button>
         </p>
 
-        <details id="checkin-drawer">
-          <summary>Adjust today’s inputs</summary>
-          <form id="checkin-form" class="stack">
-            <fieldset>
-              <legend>Equipment setup</legend>
-              <label for="setup-select">
-                Current setup
+        <details id="checkin-drawer" class="checkin-drawer">
+          <summary class="checkin-drawer-summary">Adjust today’s inputs</summary>
+          <form id="checkin-form" class="stack checkin-form">
+            <fieldset class="checkin-fieldset">
+              <legend class="checkin-legend">Equipment setup</legend>
+              <label class="checkin-label" for="setup-select">
+                <span class="checkin-label-text">Current setup</span>
                 <select id="setup-select" required></select>
               </label>
             </fieldset>
-            <fieldset>
-              <legend>Session focus</legend>
-              <label for="discipline-select">
-                Discipline
+            <fieldset class="checkin-fieldset">
+              <legend class="checkin-legend">Session focus</legend>
+              <label class="checkin-label" for="discipline-select">
+                <span class="checkin-label-text">Discipline</span>
                 <select id="discipline-select" required></select>
               </label>
             </fieldset>
-            <fieldset>
-              <legend>Planning inputs (engine)</legend>
-              <div class="row">
-                <label for="coros-fatigue">
-                  Coros fatigue (0–1)
+            <fieldset class="checkin-fieldset">
+              <legend class="checkin-legend">Planning inputs (engine)</legend>
+              <div class="checkin-field-grid checkin-field-grid--triple">
+                <label class="checkin-label" for="coros-fatigue">
+                  <span class="checkin-label-text">Coros fatigue (0–1)</span>
                   <input
                     id="coros-fatigue"
                     type="number"
@@ -152,28 +225,30 @@
                     step="0.01"
                   />
                 </label>
-                <label for="anchor-date">
-                  Anchor date
+                <label class="checkin-label" for="anchor-date">
+                  <span class="checkin-label-text">Anchor date</span>
                   <input id="anchor-date" type="date" />
                 </label>
-                <label for="goal-date">
-                  Goal date
+                <label class="checkin-label" for="goal-date">
+                  <span class="checkin-label-text">Goal date</span>
                   <input id="goal-date" type="date" />
                 </label>
               </div>
-              <div class="row">
-                <label for="base-volume">
-                  Base macro volume
+              <div class="checkin-field-grid checkin-field-grid--double">
+                <label class="checkin-label" for="base-volume">
+                  <span class="checkin-label-text">Base macro volume</span>
                   <input id="base-volume" type="number" min="0" step="1" />
                 </label>
-                <label for="phase-select">
-                  Phase
+                <label class="checkin-label" for="phase-select">
+                  <span class="checkin-label-text">Phase</span>
                   <select id="phase-select"></select>
                 </label>
               </div>
-              <dl id="engine-readout"></dl>
+              <dl id="engine-readout" class="checkin-readout" aria-label="Engine readout"></dl>
             </fieldset>
-            <button type="submit" id="checkin-submit">Rebuild from drawer</button>
+            <button type="submit" id="checkin-submit" class="checkin-submit">
+              Rebuild from drawer
+            </button>
           </form>
         </details>
       </section>
@@ -188,6 +263,7 @@
       </dialog>
     </main>
 
+    <script type="module" src="js/dot-field-init.js"></script>
     <script type="module" src="js/front-office.js"></script>
   </body>
 </html>

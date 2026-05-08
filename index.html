@@ -10,18 +10,47 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500&display=swap"
       rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/primeicons/primeicons.css"
+    />
     <link rel="stylesheet" href="css/app.css" />
   </head>
   <body class="page-dashboard">
-    <header role="banner" class="dashboard-header">
-      <h1>Training dashboard</h1>
-      <p class="header-lead">
-        Data comes from <code>data/athlete.json</code> and
-        <code>data/knowledge.json</code> until you use the
-        <a href="settings.html">profile &amp; library editor</a> (saved in this
-        browser). Open <strong>Today’s session</strong> for the briefing and
-        workout flow.
-      </p>
+    <div id="dot-field-bg" class="dot-field-bg" aria-hidden="true"></div>
+    <header role="banner" class="app-navbar">
+      <div class="app-navbar-inner">
+        <a class="app-navbar-brand" href="index.html" aria-label="Training home">
+          <span class="app-navbar-mark" aria-hidden="true">
+            <svg
+              class="app-navbar-mark-icon"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+            >
+              <path
+                d="M12 2.2c.8 2.1 2.6 3.8 2.6 6.4 0 1.4-.5 2.7-1.4 3.7.3-1.9-.4-3.8-2-5.1-1.7 1.4-2.6 3.8-1.1 6.2-1.8-.7-3.1-2.4-3.1-4.5 0-2.5 2.1-4.5 5-6.7Z"
+                fill="currentColor"
+              />
+              <path
+                d="M12 11.2c1.2 1.1 2 2.6 2 4.3 0 3.3-2.7 5.5-5.5 5.5S3 18.8 3 15.5c0-2.1 1.2-3.9 3-4.8-.2.5-.3 1-.3 1.5 0 2.5 2 4.3 4.3 4.3 2.6 0 4.5-2.1 4.5-4.8 0-.9-.2-1.7-.5-2.5Z"
+                fill="currentColor"
+                opacity="0.88"
+              />
+            </svg>
+          </span>
+          <span class="app-navbar-wordmark">training</span>
+        </a>
+        <nav class="app-navbar-actions" aria-label="Primary">
+          <a class="app-navbar-link" href="settings.html">
+            <span class="app-navbar-link-icon pi pi-user" aria-hidden="true"></span>
+            <span class="app-navbar-link-label">Profile</span>
+          </a>
+        </nav>
+      </div>
     </header>
 
     <main class="dashboard-main">
@@ -30,7 +59,49 @@
       <section class="dashboard-hero" aria-labelledby="dash-hero-h">
         <h2 id="dash-hero-h" class="visually-hidden">Primary action</h2>
 
-        <div class="dashboard-hero-row">
+        <div class="dashboard-hero-stack">
+          <section class="dashboard-hero-welcome" aria-labelledby="dash-welcome-h">
+            <div class="dashboard-welcome-inner">
+              <div class="dashboard-welcome-text">
+                <div class="dashboard-card-visual" aria-hidden="true">
+                  <svg
+                    class="dashboard-card-visual-icon"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    focusable="false"
+                  >
+                    <path
+                      d="M12 4v2M12 18v2M5 12h2M17 12h2M6.34 6.34l1.42 1.42M16.24 16.24l1.42 1.42M6.34 17.66l1.42-1.42M16.24 7.76l1.42-1.42"
+                      stroke="currentColor"
+                      stroke-width="1.25"
+                      stroke-linecap="round"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3.25"
+                      stroke="currentColor"
+                      stroke-width="1.25"
+                    />
+                  </svg>
+                </div>
+                <h3 id="dash-welcome-h" class="dashboard-welcome-heading">
+                  Welcome back
+                </h3>
+                <p id="dash-welcome-lead" class="dashboard-welcome-lead">
+                  Open today’s briefing, run the ritual, and log load in one flow.
+                </p>
+              </div>
+              <p class="dashboard-cta-wrap dashboard-cta-wrap--welcome">
+                <a class="dashboard-cta" href="session.html">Start today’s session</a>
+              </p>
+            </div>
+          </section>
+
+          <div class="dashboard-hero-row">
           <section class="dashboard-hero-goals" aria-labelledby="dash-goals-h">
             <div class="dashboard-card-visual" aria-hidden="true">
               <svg
@@ -77,21 +148,12 @@
             <p id="dash-week-total" class="dashboard-week-total"></p>
             <div id="dash-week-chart" class="dashboard-week-chart"></div>
             <p id="dash-week-chart-caption" class="dashboard-week-chart-caption">
-              Daily load (UTC), taller bar = higher load.
+              Daily load (UTC). Orange rises from the bottom of each pill by that
+              day’s share of this week’s max; the % sits on that same level.
             </p>
           </section>
+          </div>
         </div>
-
-        <p class="dashboard-cta-wrap">
-          <a class="dashboard-cta" href="session.html">Start today’s session</a>
-        </p>
-        <p class="dashboard-cta-wrap dashboard-cta-secondary">
-          <a class="dashboard-link-secondary" href="settings.html"
-            >Profile &amp; library (editor)<span
-              class="dashboard-link-arrow"
-              aria-hidden="true"
-            >→</span></a>
-        </p>
       </section>
 
       <div class="dashboard-grid" role="list">
@@ -148,6 +210,7 @@
       </div>
     </main>
 
+    <script type="module" src="js/dot-field-init.js"></script>
     <script type="module" src="js/dashboard.js"></script>
   </body>
 </html>
