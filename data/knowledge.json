@@ -98,8 +98,9 @@
       "recovery_below": 52,
       "high_above": 88
     },
-    "warmup_count": 2,
-    "cooldown_count": 1,
+    "warmup_count": 6,
+    "cooldown_count": 3,
+    "main_fill_stop_ratio": 0.96,
     "recovery_exercise_cap": 6,
     "setup_context_notes": {
       "home_office": "Coach note: prioritize a clear movement lane, slow eccentrics, and single-leg options to save space. Keep implements close; reset foot position every set so you are not twisting into furniture.",
@@ -136,6 +137,30 @@
       "dose_template": { "sets": 1, "time_min": 6 }
     },
     {
+      "id": "ankle_rock_skips_prep",
+      "name": "Ankle rocks and easy skips in place",
+      "discipline_id": "movement_prep",
+      "session_role": "warmup",
+      "primary_engine_id": "knee_dominant",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["bodyweight_only"],
+      "substitution_group": "ankle_prep",
+      "estimated_load_units": 2,
+      "dose_template": { "sets": 2, "reps": 10, "notes": "Quiet feet; small hops only when ankles feel smooth." }
+    },
+    {
+      "id": "band_pull_apart_prep",
+      "name": "Band pull-aparts and external rotation",
+      "discipline_id": "movement_prep",
+      "session_role": "warmup",
+      "primary_engine_id": "horizontal_pull",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["cable_stack"],
+      "substitution_group": "shoulder_prep",
+      "estimated_load_units": 2,
+      "dose_template": { "sets": 2, "reps": 15, "notes": "Use light stack or band; squeeze mid-back, no shrugging." }
+    },
+    {
       "id": "easy_walk_in_place",
       "name": "Easy march and ankle rocks",
       "discipline_id": "movement_prep",
@@ -146,6 +171,18 @@
       "substitution_group": "cooldown_general",
       "estimated_load_units": 2,
       "dose_template": { "sets": 1, "time_min": 5 }
+    },
+    {
+      "id": "breathing_wall_squat_cooldown",
+      "name": "Wall-supported squat breathing",
+      "discipline_id": "movement_prep",
+      "session_role": "cooldown",
+      "primary_engine_id": "knee_dominant",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["bodyweight_only"],
+      "substitution_group": "cooldown_general",
+      "estimated_load_units": 2,
+      "dose_template": { "sets": 1, "time_min": 4, "notes": "Gentle wall lean; nasal exhale, easy depth." }
     },
     {
       "id": "cat_camel_recovery",
@@ -248,6 +285,54 @@
       "dose_template": { "sets": 3, "reps": 10 }
     },
     {
+      "id": "romanian_deadlift",
+      "name": "Romanian deadlift",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "hip_dominant",
+      "movement_tags": ["general_hypertrophy"],
+      "required_equipment_tags": ["barbell"],
+      "substitution_group": "hinge_pattern",
+      "estimated_load_units": 9,
+      "dose_template": { "sets": 3, "reps": 8, "notes": "Vertical shins; stop shy of lumbar round." }
+    },
+    {
+      "id": "bench_press_barbell",
+      "name": "Barbell bench press",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "horizontal_push",
+      "movement_tags": ["general_hypertrophy"],
+      "required_equipment_tags": ["barbell", "rack"],
+      "substitution_group": "horizontal_press",
+      "estimated_load_units": 9,
+      "dose_template": { "sets": 3, "reps": 6, "notes": "Leg drive light; touch controlled, no bounce." }
+    },
+    {
+      "id": "lat_pulldown_cable",
+      "name": "Lat pulldown (neutral grip)",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "vertical_pull",
+      "movement_tags": ["general_hypertrophy"],
+      "required_equipment_tags": ["cable_stack"],
+      "substitution_group": "vertical_pull_pattern",
+      "estimated_load_units": 7,
+      "dose_template": { "sets": 3, "reps": 10, "notes": "Ribs down; finish with elbows toward hips." }
+    },
+    {
+      "id": "push_press_barbell",
+      "name": "Push press",
+      "discipline_id": "strength_power",
+      "session_role": "main",
+      "primary_engine_id": "horizontal_push",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["barbell", "rack"],
+      "substitution_group": "overhead_press",
+      "estimated_load_units": 8,
+      "dose_template": { "sets": 4, "reps": 3, "notes": "dip-and-drive; lock overhead with soft knees at finish." }
+    },
+    {
       "id": "tempo_run",
       "name": "Tempo Run",
       "discipline_id": "aerobic_endurance",
@@ -284,6 +369,54 @@
       "dose_template": { "sets": 6, "reps": 100, "notes": "Reps as meters or yards per repeat; adjust in log." }
     },
     {
+      "id": "pool_pull_buoy_steady",
+      "name": "Pull-buoy steady aerobic",
+      "discipline_id": "water_conditioning",
+      "session_role": "main",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["general_hypertrophy"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "aerobic_steady",
+      "estimated_load_units": 6,
+      "dose_template": { "sets": 1, "time_min": 14, "notes": "Hips high; add light kick only if you lose balance." }
+    },
+    {
+      "id": "pool_negative_split_blocks",
+      "name": "Negative-split aerobic blocks",
+      "discipline_id": "water_conditioning",
+      "session_role": "main",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "aerobic_steady",
+      "estimated_load_units": 8,
+      "dose_template": { "sets": 3, "reps": 200, "notes": "Reps as meters; each rep negative-split (back half faster)." }
+    },
+    {
+      "id": "pool_kick_interval_main",
+      "name": "Kick interval set (board optional)",
+      "discipline_id": "water_conditioning",
+      "session_role": "main",
+      "primary_engine_id": "anaerobic_lactic",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "swim_warmup",
+      "estimated_load_units": 7,
+      "dose_template": { "sets": 8, "reps": 25, "notes": "Reps as meters; cruise easy 25 between hard kicks." }
+    },
+    {
+      "id": "pool_speed_25_burst",
+      "name": "Speed play — 25 m fast / 50 m easy",
+      "discipline_id": "water_conditioning",
+      "session_role": "main",
+      "primary_engine_id": "anaerobic_lactic",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "aerobic_steady",
+      "estimated_load_units": 9,
+      "dose_template": { "sets": 10, "reps": 25, "notes": "Reps as meters for fast 25s; easy 50 is active recovery." }
+    },
+    {
       "id": "pool_scull_drill",
       "name": "Sculling progression (front, mid, finish)",
       "discipline_id": "water_conditioning",
@@ -294,6 +427,30 @@
       "substitution_group": "swim_warmup",
       "estimated_load_units": 3,
       "dose_template": { "sets": 1, "time_min": 8 }
+    },
+    {
+      "id": "pool_build_50s_warmup",
+      "name": "Build 50s — easy to smooth",
+      "discipline_id": "water_conditioning",
+      "session_role": "warmup",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["sport_specific"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "swim_warmup",
+      "estimated_load_units": 3,
+      "dose_template": { "sets": 4, "reps": 50, "notes": "Reps as meters; smooth build each 50 without sprinting." }
+    },
+    {
+      "id": "pool_primer_fins_easy",
+      "name": "Fins primer — easy 25s + 50 drill",
+      "discipline_id": "water_conditioning",
+      "session_role": "warmup",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "swim_warmup",
+      "estimated_load_units": 3,
+      "dose_template": { "sets": 6, "reps": 25, "notes": "Reps as meters; fins optional; keep shoulders relaxed." }
     },
     {
       "id": "pool_recovery_breathing",
@@ -318,6 +475,30 @@
       "substitution_group": "swim_cooldown",
       "estimated_load_units": 2,
       "dose_template": { "sets": 1, "time_min": 6 }
+    },
+    {
+      "id": "pool_vertical_kick_easy",
+      "name": "Vertical kick easy (shallow)",
+      "discipline_id": "water_conditioning",
+      "session_role": "cooldown",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["pool_lane"],
+      "substitution_group": "swim_cooldown",
+      "estimated_load_units": 2,
+      "dose_template": { "sets": 1, "time_min": 4, "notes": "Easy rhythm; stop if shoulders feel crowded." }
+    },
+    {
+      "id": "pool_deck_walk_arm_circles",
+      "name": "Deck walk + easy arm circles",
+      "discipline_id": "water_conditioning",
+      "session_role": "cooldown",
+      "primary_engine_id": "aerobic_system",
+      "movement_tags": ["general_prep"],
+      "required_equipment_tags": ["pool_lane", "bodyweight_only"],
+      "substitution_group": "swim_cooldown",
+      "estimated_load_units": 2,
+      "dose_template": { "sets": 1, "time_min": 5, "notes": "Dry off between lanes if needed; keep it conversational." }
     }
   ],
   "periodization": {

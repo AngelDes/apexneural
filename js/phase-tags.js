@@ -5,7 +5,11 @@
 
 export function formatPhaseTagLabel(key) {
   if (!key) return "";
-  return key.charAt(0).toUpperCase() + key.slice(1);
+  return String(key)
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(" ");
 }
 
 function safeIdSegment(key) {
@@ -15,6 +19,9 @@ function safeIdSegment(key) {
 /** @param {HTMLElement | null} container */
 export function getTagGroupValue(container) {
   if (!container) return "";
+  if (container instanceof HTMLSelectElement) {
+    return container.value || "";
+  }
   const c = container.querySelector("input[type=radio]:checked");
   return c ? c.value : "";
 }
@@ -25,6 +32,13 @@ export const getPhaseTagsValue = getTagGroupValue;
 /** @param {HTMLElement | null} container */
 export function setTagGroupValue(container, id) {
   if (!container || id == null || id === "") return;
+  if (container instanceof HTMLSelectElement) {
+    const v = String(id);
+    if ([...container.options].some((o) => o.value === v)) {
+      container.value = v;
+    }
+    return;
+  }
   const input = container.querySelector(
     `input[type=radio][value="${CSS.escape(String(id))}"]`
   );
@@ -71,16 +85,24 @@ export function renderOptionTags(container, items, selectedId, opts) {
 }
 
 /**
- * @param {HTMLElement | null} container
+ * @param {HTMLSelectElement | null} container
  * @param {string[]} keys
  * @param {string} selectedKey
- * @param {{ name: string; idPrefix: string }} opts
+ * @param {{ name?: string; idPrefix?: string }} opts
  */
 export function renderPhaseTags(container, keys, selectedKey, opts) {
-  renderOptionTags(
-    container,
-    keys.map((k) => ({ id: k, label: formatPhaseTagLabel(k) })),
-    selectedKey,
-    { ...opts, required: false }
-  );
+  if (!container || !(container instanceof HTMLSelectElement)) return;
+  const ids = keys.map((k) => String(k));
+  const sid = selectedKey != null ? String(selectedKey) : "";
+  const chosen = ids.includes(sid) ? sid : ids[0] || "";
+  container.innerHTML = "";
+  keys.forEach((key) => {
+    const opt = document.createElement("option");
+    const id = String(key);
+    opt.value = id;
+    opt.textContent = formatPhaseTagLabel(key);
+    container.appendChild(opt);
+  });
+  if (chosen) container.value = chosen;
+  if (opts?.name) container.setAttribute("name", opts.name);
 }

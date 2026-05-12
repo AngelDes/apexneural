@@ -74,6 +74,26 @@ function pickFromPool(pool, count) {
   return pool.slice(0, count);
 }
 
+/** Land prep first, then in-pool warmups (stable within each band). */
+function sortWarmupPool(pool) {
+  return [...pool].sort((a, b) => {
+    const ap = a.discipline_id === "movement_prep" ? 0 : 1;
+    const bp = b.discipline_id === "movement_prep" ? 0 : 1;
+    if (ap !== bp) return ap - bp;
+    return String(a.id).localeCompare(String(b.id));
+  });
+}
+
+/** Prefer same-discipline cool-downs (e.g. in-lane swim) before generic land prep. */
+function sortCooldownPool(pool, disciplineId) {
+  return [...pool].sort((a, b) => {
+    const aw = a.discipline_id === disciplineId ? 0 : 1;
+    const bw = b.discipline_id === disciplineId ? 0 : 1;
+    if (aw !== bw) return aw - bw;
+    return String(a.id).localeCompare(String(b.id));
+  });
+}
+
 /**
  * Preview adjusted target and load tier without building exercise lists.
  */
@@ -160,15 +180,20 @@ export function buildStructuredWorkout({
     };
   }
 
-  const warmupPool = setupFiltered.filter(
-    (e) =>
-      e.session_role === "warmup" &&
-      (e.discipline_id === disciplineId || e.discipline_id === "movement_prep")
+  const warmupPool = sortWarmupPool(
+    setupFiltered.filter(
+      (e) =>
+        e.session_role === "warmup" &&
+        (e.discipline_id === disciplineId || e.discipline_id === "movement_prep")
+    )
   );
-  const cooldownPool = setupFiltered.filter(
-    (e) =>
-      e.session_role === "cooldown" &&
-      (e.discipline_id === disciplineId || e.discipline_id === "movement_prep")
+  const cooldownPool = sortCooldownPool(
+    setupFiltered.filter(
+      (e) =>
+        e.session_role === "cooldown" &&
+        (e.discipline_id === disciplineId || e.discipline_id === "movement_prep")
+    ),
+    disciplineId
   );
   let mainPool = setupFiltered.filter(
     (e) =>
@@ -184,6 +209,10 @@ export function buildStructuredWorkout({
   );
 
   const budget = adjustedTarget * 1.1;
+  const fillStop =
+    typeof fo.main_fill_stop_ratio === "number" && fo.main_fill_stop_ratio > 0
+      ? fo.main_fill_stop_ratio
+      : 0.82;
   const main = [];
   let sum = 0;
   for (const ex of mainPool) {
@@ -191,7 +220,7 @@ export function buildStructuredWorkout({
       main.push(blockFromExercise(ex, loadTier));
       sum += ex.estimated_load_units;
     }
-    if (sum >= adjustedTarget * 0.82) break;
+    if (sum >= adjustedTarget * fillStop) break;
   }
   if (!main.length && mainPool.length) {
     const ex = mainPool[0];

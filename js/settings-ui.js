@@ -129,6 +129,7 @@ function readTagsFromTable() {
   bundle.knowledge.equipment_tags = tags;
 }
 
+function renderRhythm() {
   const tb = $("tbody-rhythm");
   tb.innerHTML = "";
   const setups = bundle.knowledge.setups || [];
@@ -274,43 +275,116 @@ function renderTags() {
   });
 }
 
+function formatExerciseDosePanel(dose) {
+  if (!dose || typeof dose !== "object") return "—";
+  const parts = [];
+  if (dose.sets != null) parts.push(`${dose.sets} sets`);
+  if (dose.reps != null) parts.push(`${dose.reps} reps`);
+  if (dose.time_min != null) parts.push(`${dose.time_min} min`);
+  if (dose.sets_recovery != null) parts.push(`recovery sets ${dose.sets_recovery}`);
+  const n = dose.notes || dose.recovery_notes;
+  if (n) parts.push(String(n));
+  return parts.length ? parts.join(" · ") : "—";
+}
+
 function renderExerciseTable() {
   const tb = $("tbody-exercises");
   tb.innerHTML = "";
   (bundle.knowledge.exercise_library || []).forEach((ex, i) => {
-    const tr = document.createElement("tr");
-    const mk = (tag, text) => {
-      const td = document.createElement("td");
-      const el = document.createElement(tag);
-      if (tag === "code") el.textContent = ex.id || "";
-      else el.textContent = text ?? "";
-      td.appendChild(el);
-      return td;
+    const details = document.createElement("details");
+    details.className = "settings-ex-card";
+    details.open = true;
+    details.setAttribute("aria-label", `Exercise: ${ex.name || ex.id || "entry"}`);
+
+    const summary = document.createElement("summary");
+    summary.className = "settings-ex-card-summary";
+
+    const chev = document.createElement("span");
+    chev.className = "settings-ex-chevron";
+    chev.setAttribute("aria-hidden", "true");
+
+    const idCode = document.createElement("code");
+    idCode.className = "settings-ex-cell settings-ex-cell--id";
+    idCode.textContent = ex.id || "";
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "settings-ex-cell settings-ex-cell--name";
+    nameEl.textContent = ex.name || "";
+
+    const mkCell = (text, mod) => {
+      const s = document.createElement("span");
+      s.className = `settings-ex-cell settings-ex-cell--${mod}`;
+      s.textContent = text ?? "";
+      return s;
     };
-    tr.appendChild(mk("code", ex.id));
-    tr.appendChild(mk("span", ex.name));
-    tr.appendChild(mk("span", ex.session_role));
-    tr.appendChild(mk("span", ex.discipline_id));
-    tr.appendChild(mk("span", ex.primary_engine_id));
-    tr.appendChild(mk("span", String(ex.estimated_load_units ?? "")));
-    const tdAct = document.createElement("td");
+
+    const actions = document.createElement("div");
+    actions.className = "settings-ex-summary-actions";
+
     const b1 = document.createElement("button");
     b1.type = "button";
     b1.className = "ex-edit";
     b1.textContent = "Edit";
-    b1.addEventListener("click", () => openExDialog(i));
+    b1.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openExDialog(i);
+    });
     const b2 = document.createElement("button");
     b2.type = "button";
     b2.className = "ex-del";
     b2.textContent = "Delete";
-    b2.addEventListener("click", () => {
-      bundle.knowledge.exercise_library.splice(i, 1);
-      renderExerciseTable();
+    b2.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = ex.id;
+      const idx = bundle.knowledge.exercise_library.findIndex((x) => x.id === id);
+      if (idx >= 0) {
+        bundle.knowledge.exercise_library.splice(idx, 1);
+        renderExerciseTable();
+      }
     });
-    tdAct.append(b1, b2);
-    tr.appendChild(tdAct);
-    tb.appendChild(tr);
+    actions.append(b1, b2);
+
+    summary.append(
+      chev,
+      idCode,
+      nameEl,
+      mkCell(ex.session_role, "role"),
+      mkCell(ex.discipline_id, "disc"),
+      mkCell(ex.primary_engine_id, "engine"),
+      mkCell(String(ex.estimated_load_units ?? ""), "load"),
+      actions
+    );
+
+    const panel = document.createElement("div");
+    panel.className = "settings-ex-panel";
+
+    const mtags = (ex.movement_tags || []).join(", ") || "—";
+    const etags = (ex.required_equipment_tags || []).join(", ") || "—";
+    const sub = ex.substitution_group || "—";
+    const doseLine = formatExerciseDosePanel(ex.dose_template);
+
+    panel.innerHTML = `
+      <dl class="settings-ex-dl">
+        <div class="settings-ex-dl-row"><dt>Movement tags</dt><dd>${escapeHtml(mtags)}</dd></div>
+        <div class="settings-ex-dl-row"><dt>Required equipment</dt><dd>${escapeHtml(etags)}</dd></div>
+        <div class="settings-ex-dl-row"><dt>Substitution group</dt><dd>${escapeHtml(sub)}</dd></div>
+        <div class="settings-ex-dl-row"><dt>Dose template</dt><dd>${escapeHtml(doseLine)}</dd></div>
+      </dl>
+    `;
+
+    details.append(summary, panel);
+    tb.appendChild(details);
   });
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function fillExDialogSelects() {

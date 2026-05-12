@@ -1,25 +1,35 @@
 {
-  "athlete_id": "demo-athlete-1",
-  "display_name": "Demo Athlete",
-  "goal_date": "2026-06-21",
-  "goal_label": "A-priority race (June 2026)",
-  "base_macro_weekly_volume": 95,
+  "athlete_id": "mock-runner-001",
+  "display_name": "Alex Morgan",
+  "goal_date": "2026-09-14",
+  "goal_label": "City marathon — strong finish, healthy build",
+  "base_macro_weekly_volume": 102,
   "current_phase": "accumulation",
-  "coros_fatigue": 0.32,
-  "subjective_readiness_1_to_5": 4,
+  "coros_fatigue": 0.28,
+  "subjective_readiness_1_to_5": 3,
   "history": [
-    { "date": "2026-05-01", "daily_load": 48, "notes": "full day" },
-    { "date": "2026-05-02", "daily_load": 52 },
-    { "date": "2026-05-03", "daily_load": 0, "notes": "missed — travel" },
-    { "date": "2026-05-04", "daily_load": 35 },
-    { "date": "2026-05-05", "daily_load": 60 },
-    { "date": "2026-05-06", "daily_load": 22 }
+    { "date": "2026-05-01", "daily_load": 48, "notes": "Gym + easy spin" },
+    { "date": "2026-05-02", "daily_load": 52, "notes": "Long aerobic" },
+    { "date": "2026-05-03", "daily_load": 0, "notes": "Travel — rest" },
+    { "date": "2026-05-04", "daily_load": 35, "notes": "Pool recovery" },
+    { "date": "2026-05-05", "daily_load": 60, "notes": "Heavy lower" },
+    { "date": "2026-05-06", "daily_load": 22, "notes": "Walk + mobility" },
+    { "date": "2026-05-07", "daily_load": 55, "notes": "Track intervals" },
+    { "date": "2026-05-08", "daily_load": 40, "notes": "Strength / power" },
+    { "date": "2026-05-09", "daily_load": 18, "notes": "Active recovery" },
+    { "date": "2026-05-10", "daily_load": 64, "notes": "Long run progression" }
   ],
   "preferences": {
     "default_setup_id": "commercial_gym",
     "default_discipline_id": "strength_power"
   },
   "weekly_rhythm": [
+    {
+      "weekday": 1,
+      "note": "Monday — strength after work",
+      "discipline_id": "strength_power",
+      "setup_id": "commercial_gym"
+    },
     {
       "weekday": 2,
       "note": "Tuesday — usual pool day",

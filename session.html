@@ -73,6 +73,30 @@
         <p id="ritual-status" role="status" aria-live="assertive"></p>
         <h1 id="session-goal-headline">Session goal</h1>
 
+        <div
+          id="session-workout-progress"
+          class="session-workout-progress"
+          hidden
+          aria-label="Exercise completion"
+        >
+          <div class="session-workout-progress-row">
+            <div
+              id="session-workout-progress-bar"
+              class="session-workout-progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <span
+                id="session-workout-progress-fill"
+                class="session-workout-progress-fill"
+              ></span>
+            </div>
+            <span id="session-workout-progress-label" class="session-workout-progress-label">0 / 0</span>
+          </div>
+        </div>
+
         <article id="workout-card" hidden aria-labelledby="workout-heading">
           <h2 id="workout-heading" class="visually-hidden">Workout</h2>
 
@@ -89,49 +113,51 @@
 
           <p id="session-mode-line"></p>
 
-          <section id="wrap-warmup" aria-labelledby="warmup-h">
-            <h3 id="warmup-h">Warm-up</h3>
-            <div id="warmup-host" class="stack"></div>
-            <p id="warmup-done-summary" hidden></p>
-            <button type="button" id="btn-warmup-complete" hidden>
-              Warm-up complete
-            </button>
+          <section id="wrap-warmup" class="workout-phase-group" aria-labelledby="warmup-h">
+            <h3 id="warmup-h" class="workout-phase-heading">Warm-up</h3>
+            <div id="warmup-host" class="stack workout-phase-stack"></div>
           </section>
 
-          <section id="wrap-main" hidden aria-labelledby="main-h">
-            <h3 id="main-h">Main set</h3>
-            <div id="main-host" class="stack"></div>
-            <button type="button" id="btn-main-complete" hidden>
-              Main set complete
-            </button>
+          <section id="wrap-main" class="workout-phase-group" hidden aria-labelledby="main-h">
+            <h3 id="main-h" class="workout-phase-heading">Main workout</h3>
+            <div id="main-host" class="stack workout-phase-stack"></div>
           </section>
 
-          <section id="wrap-cooldown" hidden aria-labelledby="cool-h">
-            <h3 id="cool-h">Cool-down</h3>
-            <div id="cooldown-host" class="stack"></div>
-            <button type="button" id="btn-cooldown-complete" hidden>
-              Cool-down complete
-            </button>
+          <section id="wrap-cooldown" class="workout-phase-group" hidden aria-labelledby="cool-h">
+            <h3 id="cool-h" class="workout-phase-heading">Cool-down</h3>
+            <div id="cooldown-host" class="stack workout-phase-stack"></div>
           </section>
         </article>
 
-        <section id="complete-section" class="stack" hidden aria-labelledby="complete-h">
+        <section
+          id="complete-section"
+          class="stack session-complete-card"
+          hidden
+          aria-labelledby="complete-h"
+        >
           <h2 id="complete-h">Session complete</h2>
           <p id="ritual-hint">
             Finishing saves the day to your history and prepares an export you can
             paste into notes.
           </p>
-          <label for="daily-load-override">
-            Training volume for history (optional override)
-            <input id="daily-load-override" type="number" min="0" step="1" />
-          </label>
-          <p id="daily-load-hint"></p>
           <button type="button" id="finish-session">
             Finish and log session
           </button>
-          <label for="session-summary-text">Notes summary</label>
-          <textarea id="session-summary-text" rows="14" readonly></textarea>
-          <button type="button" id="copy-summary">Copy notes summary</button>
+          <div class="session-complete-notes-toggle">
+            <label class="session-complete-notes-checkbox-label" for="show-session-notes">
+              <input
+                type="checkbox"
+                id="show-session-notes"
+                class="session-complete-notes-checkbox"
+              />
+              <span>Add note</span>
+            </label>
+          </div>
+          <div id="session-notes-panel" class="session-notes-panel" hidden>
+            <label for="session-summary-text">Notes summary</label>
+            <textarea id="session-summary-text" rows="14" readonly></textarea>
+            <button type="button" id="copy-summary">Copy notes summary</button>
+          </div>
           <details class="coros-export-details">
             <summary class="coros-export-summary">Optional: structured export</summary>
             <p class="coros-export-hint">
@@ -142,9 +168,6 @@
               Copy structured block
             </button>
           </details>
-          <h3>History merge JSON</h3>
-          <pre id="history-json-out" tabindex="0"></pre>
-          <button type="button" id="download-history-json">Download history snippet</button>
         </section>
       </section>
 
@@ -258,7 +281,7 @@
                 aria-label="Current planning snapshot"
               >
                 <div class="checkin-info-card">
-                  <span class="checkin-info-label">Coros fatigue</span>
+                  <span class="checkin-info-label">Fatigue</span>
                   <input
                     id="coros-fatigue"
                     class="checkin-info-value"
@@ -296,14 +319,14 @@
                   <span class="checkin-label-text">Base macro volume</span>
                   <input id="base-volume" type="number" min="0" step="1" />
                 </label>
-                <label class="checkin-label">
+                <label class="checkin-label" for="phase-select">
                   <span class="checkin-label-text" id="phase-select-label">Phase</span>
-                  <div
+                  <select
                     id="phase-select"
-                    class="phase-tag-group"
-                    role="radiogroup"
+                    class="checkin-phase-select"
+                    name="session-phase"
                     aria-labelledby="phase-select-label"
-                  ></div>
+                  ></select>
                 </label>
               </div>
               <div class="checkin-advanced">
