@@ -44,14 +44,43 @@
           </span>
           <span class="app-navbar-wordmark">training</span>
         </a>
-        <nav class="app-navbar-actions" aria-label="Primary">
-          <a class="app-navbar-link" href="settings.html" aria-current="page">
-            <span class="app-navbar-link-icon pi pi-user" aria-hidden="true"></span>
-            <span class="app-navbar-link-label">Profile</span>
-          </a>
-        </nav>
+        <time class="app-navbar-date" id="app-navbar-date" datetime=""></time>
+        <a
+          class="app-navbar-profile"
+          id="app-navbar-profile"
+          href="settings.html"
+          aria-label="Profile and settings"
+          aria-current="page"
+        >
+          <span
+            class="app-navbar-profile-avatar"
+            id="app-navbar-profile-initials"
+            aria-hidden="true"
+            >—</span
+          >
+          <span class="app-navbar-profile-name" id="app-navbar-profile-name">Profile</span>
+          <span class="app-navbar-profile-icon" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+            >
+              <circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.35" />
+              <path
+                d="M6 20c0-4 2.7-6 6-6s6 2 6 6"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </a>
       </div>
     </header>
+    <script type="module" src="js/navbar.js"></script>
 
     <main class="settings-main">
       <div class="page-settings-intro">

@@ -7,6 +7,12 @@ import { loadJson } from "./io.js";
 
 export const STORAGE_KEY = "training.app.v1";
 
+function normalizeDisplayName(name) {
+  const t = String(name || "").trim();
+  if (t === "Demo Athlete") return "Angel";
+  return t;
+}
+
 /**
  * Fill blank profile fields from bundled defaults so localStorage merges
  * (e.g. history-only saves) still show the demo athlete in Settings.
@@ -31,7 +37,7 @@ function mergeAthleteWithDefaults(defaultAthlete, storedAthlete) {
     ...d,
     ...s,
     athlete_id: str(s.athlete_id, d.athlete_id),
-    display_name: str(s.display_name, d.display_name),
+    display_name: normalizeDisplayName(str(s.display_name, d.display_name)),
     goal_date: str(s.goal_date, d.goal_date),
     goal_label: str(s.goal_label, d.goal_label),
     base_macro_weekly_volume: num(s.base_macro_weekly_volume, d.base_macro_weekly_volume),

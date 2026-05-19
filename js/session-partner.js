@@ -27,6 +27,10 @@ import {
   predictSetupDiscipline
 } from "./briefing.js";
 import { getTagGroupValue, renderPhaseTags, renderOptionTags, setTagGroupValue } from "./phase-tags.js";
+import {
+  generateAIWorkout,
+  aiExercisesToWorkoutBlocks
+} from "./ai-workout-generator.js";
 
 export function todayYmd() {
   return new Date().toISOString().slice(0, 10);
@@ -42,7 +46,9 @@ export function createSessionPartner($) {
     phaseUi: "idle",
     lastPredictionSource: "",
     finishRevealed: false,
-    briefingPaused: false
+    briefingPaused: false,
+    aiGenerating: false,
+    lastAIExercises: []
   };
 
   function getSetup() {
@@ -150,20 +156,27 @@ export function createSessionPartner($) {
     return map[setupId] || fo.default_coach_note || "";
   }
 
-  function dosePlannedPills(dose) {
-    const pills = [];
+  function formatDoseMeta(dose) {
+    const parts = [];
     if (dose.sets != null) {
       const n = dose.sets;
-      pills.push(`${n} set${n === 1 ? "" : "s"}`);
+      parts.push(`${n} SET${n === 1 ? "" : "S"}`);
     }
     if (dose.reps != null && dose.reps !== "") {
       const r = dose.reps;
-      pills.push(`${r} rep${Number(r) === 1 ? "" : "s"}`);
+      parts.push(`${r} REP${Number(r) === 1 ? "" : "S"}`);
     }
     if (dose.time_min != null) {
-      pills.push(`${dose.time_min} min`);
+      parts.push(`${dose.time_min} MIN`);
     }
-    return pills;
+    return parts.join(" · ");
+  }
+
+  function formatMovementTag(tag) {
+    return String(tag)
+      .replace(/_/g, " ")
+      .trim()
+      .toUpperCase();
   }
 
   /** Short cue under the title: prescribed notes, then library template notes, then optional fields. */
@@ -258,13 +271,6 @@ export function createSessionPartner($) {
     const strong = document.createElement("strong");
     strong.textContent = block.name;
     header.appendChild(strong);
-    if (showSwap) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.innerHTML = "<kbd>Swap</kbd>";
-      btn.addEventListener("click", () => openSwapDialog(block));
-      header.appendChild(btn);
-    }
     main.appendChild(header);
 
     const helperText = exerciseHelperLine(block);
@@ -275,55 +281,26 @@ export function createSessionPartner($) {
       main.appendChild(helper);
     }
 
-    const plannedRow = document.createElement("div");
-    plannedRow.className = "exercise-check-card__planned";
-    const plannedLabel = document.createElement("span");
-    plannedLabel.className = "exercise-check-card__planned-label";
-    plannedLabel.textContent = "Planned:";
-    const pillList = document.createElement("span");
-    pillList.className = "exercise-check-card__pill-list";
-    const pills = dosePlannedPills(block.dose);
-    if (pills.length) {
-      pills.forEach((label) => {
-        const pill = document.createElement("mark");
-        pill.className = "exercise-check-pill";
-        pill.textContent = label;
-        pillList.appendChild(pill);
-      });
-    } else {
-      const pill = document.createElement("mark");
-      pill.className = "exercise-check-pill exercise-check-pill--muted";
-      pill.textContent = "As prescribed";
-      pillList.appendChild(pill);
+    const doseMeta = formatDoseMeta(block.dose);
+    if (doseMeta) {
+      const doseEl = document.createElement("p");
+      doseEl.className = "exercise-check-card__dose-meta";
+      doseEl.textContent = doseMeta;
+      main.appendChild(doseEl);
     }
-    plannedRow.appendChild(plannedLabel);
-    plannedRow.appendChild(pillList);
-    main.appendChild(plannedRow);
 
-    const tagsRow = document.createElement("div");
-    tagsRow.className = "exercise-check-card__tags-row";
-    const tagsLabel = document.createElement("span");
-    tagsLabel.className = "exercise-check-card__planned-label";
-    tagsLabel.textContent = "Tags:";
-    const tagList = document.createElement("span");
-    tagList.className = "exercise-check-card__tag-pill-list";
     const mtags = block.movement_tags || [];
     if (mtags.length) {
+      const tagList = document.createElement("div");
+      tagList.className = "exercise-check-card__tag-list";
       mtags.forEach((t) => {
-        const pill = document.createElement("mark");
+        const pill = document.createElement("span");
         pill.className = "exercise-move-tag";
-        pill.textContent = t;
+        pill.textContent = formatMovementTag(t);
         tagList.appendChild(pill);
       });
-    } else {
-      const pill = document.createElement("mark");
-      pill.className = "exercise-move-tag exercise-move-tag--muted";
-      pill.textContent = "—";
-      tagList.appendChild(pill);
+      main.appendChild(tagList);
     }
-    tagsRow.appendChild(tagsLabel);
-    tagsRow.appendChild(tagList);
-    main.appendChild(tagsRow);
 
     const editor = document.createElement("div");
     editor.className = "exercise-check-card__editor";
@@ -360,24 +337,29 @@ export function createSessionPartner($) {
     markBtn.appendChild(tick);
     asideMark.appendChild(markBtn);
 
-    const asideEdit = document.createElement("div");
-    asideEdit.className =
-      "exercise-check-card__aside exercise-check-card__aside--edit";
+    const actions = document.createElement("div");
+    actions.className = "exercise-check-card__actions";
+    if (showSwap) {
+      const swapBtn = document.createElement("button");
+      swapBtn.type = "button";
+      swapBtn.className = "exercise-check-card__action-link";
+      swapBtn.textContent = "Swap";
+      swapBtn.setAttribute("aria-label", `Swap ${block.name}`);
+      swapBtn.addEventListener("click", () => openSwapDialog(block));
+      actions.appendChild(swapBtn);
+    }
     const editBtn = document.createElement("button");
     editBtn.type = "button";
-    editBtn.className = "exercise-check-card__edit";
+    editBtn.className = "exercise-check-card__action-link exercise-check-card__action-link--edit";
     editBtn.setAttribute("aria-expanded", "false");
     editBtn.setAttribute("aria-label", "Edit logged sets, weight, and time");
     editBtn.title = "Edit numbers";
-    const editIcon = document.createElement("span");
-    editIcon.className = "exercise-check-card__edit-icon pi pi-pencil";
-    editIcon.setAttribute("aria-hidden", "true");
-    editBtn.appendChild(editIcon);
-    asideEdit.appendChild(editBtn);
+    editBtn.textContent = "Edit";
+    actions.appendChild(editBtn);
 
     grid.appendChild(asideMark);
     grid.appendChild(main);
-    grid.appendChild(asideEdit);
+    grid.appendChild(actions);
     article.appendChild(grid);
     return article;
   }
@@ -389,9 +371,103 @@ export function createSessionPartner($) {
     });
   }
 
+  let workoutProgressStickyObserver = null;
+  let workoutProgressStickyReflow = null;
+
+  function getNavbarHeight() {
+    return document.querySelector(".app-navbar")?.offsetHeight ?? 56;
+  }
+
+  function teardownWorkoutProgressSticky() {
+    workoutProgressStickyObserver?.disconnect();
+    workoutProgressStickyObserver = null;
+    if (workoutProgressStickyReflow) {
+      window.removeEventListener("resize", workoutProgressStickyReflow);
+      window.removeEventListener("scroll", workoutProgressStickyReflow);
+      workoutProgressStickyReflow = null;
+    }
+    const progress = $("session-workout-progress");
+    if (progress) {
+      progress.classList.remove("session-workout-progress--pinned");
+      progress.style.left = "";
+      progress.style.width = "";
+    }
+    const spacer = $("session-workout-progress-spacer");
+    if (spacer) {
+      spacer.hidden = true;
+      spacer.style.height = "";
+    }
+  }
+
+  function applyWorkoutProgressPinnedMetrics() {
+    const progress = $("session-workout-progress");
+    const panel = $("active-session");
+    if (!progress || !panel) return;
+    const rect = panel.getBoundingClientRect();
+    progress.style.left = `${rect.left}px`;
+    progress.style.width = `${Math.max(rect.width, 0)}px`;
+  }
+
+  function setWorkoutProgressPinned(pinned) {
+    const progress = $("session-workout-progress");
+    if (!progress) return;
+    let spacer = $("session-workout-progress-spacer");
+    if (!spacer) {
+      spacer = document.createElement("div");
+      spacer.id = "session-workout-progress-spacer";
+      spacer.className = "session-workout-progress-spacer";
+      spacer.hidden = true;
+      progress.insertAdjacentElement("afterend", spacer);
+    }
+    progress.classList.toggle("session-workout-progress--pinned", pinned);
+    spacer.hidden = !pinned;
+    if (pinned) {
+      spacer.style.height = `${progress.offsetHeight}px`;
+      applyWorkoutProgressPinnedMetrics();
+    } else {
+      progress.style.left = "";
+      progress.style.width = "";
+      spacer.style.height = "";
+    }
+  }
+
+  function initWorkoutProgressSticky() {
+    teardownWorkoutProgressSticky();
+    const progress = $("session-workout-progress");
+    const anchor = $("session-workout-progress-anchor");
+    const panel = $("active-session");
+    if (!progress || progress.hidden || !anchor || !panel || panel.hidden) return;
+
+    const onReflow = () => {
+      if (progress.classList.contains("session-workout-progress--pinned")) {
+        applyWorkoutProgressPinnedMetrics();
+      }
+    };
+    workoutProgressStickyReflow = onReflow;
+    window.addEventListener("resize", onReflow, { passive: true });
+    window.addEventListener("scroll", onReflow, { passive: true });
+
+    workoutProgressStickyObserver = new IntersectionObserver(
+      ([entry]) => {
+        setWorkoutProgressPinned(!entry.isIntersecting);
+      },
+      {
+        root: null,
+        rootMargin: `-${getNavbarHeight()}px 0px 0px 0px`,
+        threshold: 0
+      }
+    );
+    workoutProgressStickyObserver.observe(anchor);
+  }
+
   function setWorkoutProgressVisible(show) {
     const el = $("session-workout-progress");
     if (el) el.hidden = !show;
+    if (show) {
+      requestAnimationFrame(() => initWorkoutProgressSticky());
+    } else {
+      teardownWorkoutProgressSticky();
+    }
   }
 
   function updateWorkoutProgress() {
@@ -446,26 +522,19 @@ export function createSessionPartner($) {
     if (!card) return;
     const panel = card.querySelector(".exercise-check-card__editor");
     if (!panel) return;
-    const icon = editBtn.querySelector(".exercise-check-card__edit-icon");
     const isHidden = panel.hasAttribute("hidden");
     if (isHidden) {
       panel.removeAttribute("hidden");
       editBtn.setAttribute("aria-expanded", "true");
       editBtn.setAttribute("aria-label", "Hide number fields");
       editBtn.title = "Hide";
-      if (icon) {
-        icon.classList.remove("pi-pencil");
-        icon.classList.add("pi-times");
-      }
+      editBtn.textContent = "Close";
     } else {
       panel.setAttribute("hidden", "");
       editBtn.setAttribute("aria-expanded", "false");
       editBtn.setAttribute("aria-label", "Edit logged sets, weight, and time");
       editBtn.title = "Edit numbers";
-      if (icon) {
-        icon.classList.remove("pi-times");
-        icon.classList.add("pi-pencil");
-      }
+      editBtn.textContent = "Edit";
     }
   }
 
@@ -476,7 +545,7 @@ export function createSessionPartner($) {
       toggleCardDone(markBtn);
       return;
     }
-    const editBtn = ev.target.closest(".exercise-check-card__edit");
+    const editBtn = ev.target.closest(".exercise-check-card__action-link--edit");
     if (editBtn && $("workout-card").contains(editBtn)) {
       ev.preventDefault();
       toggleCardEditor(editBtn);
@@ -642,16 +711,28 @@ export function createSessionPartner($) {
     const pin = effortPinFraction(m, preview);
     const pct = Math.round(pin * 1000) / 10;
     let zone = "Build";
-    if (pin < 0.34) zone = "Recovery";
-    else if (pin > 0.66) zone = "Peak";
+    let zoneKey = "build";
+    if (pin < 0.34) {
+      zone = "Recovery";
+      zoneKey = "recovery";
+    } else if (pin > 0.66) {
+      zone = "Peak";
+      zoneKey = "peak";
+    }
+    const zoneReadout = `${zone.toUpperCase()} ZONE`;
     host.innerHTML = `
-      <div class="effort-bar-track" aria-hidden="true">
-        <span class="effort-zone effort-zone--recovery" title="Recovery — low effort"></span>
-        <span class="effort-zone effort-zone--build" title="Build — standard training"></span>
-        <span class="effort-zone effort-zone--peak" title="Peak — max effort"></span>
-        <span class="effort-pin" style="left:${pct}%"><span class="effort-pin-dot"></span></span>
+      <div class="effort-gauge">
+        <div class="effort-gauge__rail" aria-hidden="true">
+          <div class="effort-gauge__track"></div>
+          <span class="effort-gauge__zone-lit effort-gauge__zone-lit--${zoneKey} is-active"></span>
+          <div class="effort-gauge__ticks"></div>
+          <span class="effort-gauge__needle" style="left:${pct}%"></span>
+        </div>
+        <p class="effort-gauge__readout">
+          <span class="effort-gauge__readout-label">You are here:</span>
+          <span class="effort-gauge__readout-value">${zoneReadout}</span>
+        </p>
       </div>
-      <p class="effort-bar-caption"><span class="effort-you-here">You are here</span> · ${zone} zone</p>
     `;
     host.setAttribute(
       "aria-label",
@@ -731,12 +812,168 @@ export function createSessionPartner($) {
     updateWorkoutProgress();
   }
 
-  function elevateBriefingAboveSession() {
-    const main = $("app-main");
-    const brief = $("briefing-area");
-    const active = $("active-session");
-    if (main && brief && active && brief.parentNode === main) {
-      main.insertBefore(brief, active);
+  function renderWorkoutSkeleton(host, count = 4) {
+    host.innerHTML = "";
+    host.setAttribute("aria-busy", "true");
+    const wrap = document.createElement("div");
+    wrap.className = "ai-workout-skeleton-stack";
+    wrap.setAttribute("aria-label", "Generating exercises");
+    for (let i = 0; i < count; i += 1) {
+      const card = document.createElement("article");
+      card.className = "exercise-check-card exercise-check-card--skeleton";
+      card.innerHTML = `
+        <div class="exercise-check-card__grid">
+          <div class="exercise-check-card__aside exercise-check-card__aside--mark">
+            <span class="ai-workout-skeleton-block ai-workout-skeleton-block--mark"></span>
+          </div>
+          <div class="exercise-check-card__main">
+            <span class="ai-workout-skeleton-block ai-workout-skeleton-block--title"></span>
+            <span class="ai-workout-skeleton-block ai-workout-skeleton-block--line"></span>
+            <span class="ai-workout-skeleton-block ai-workout-skeleton-block--pills"></span>
+          </div>
+          <div class="exercise-check-card__actions">
+            <span class="ai-workout-skeleton-block ai-workout-skeleton-block--edit"></span>
+          </div>
+        </div>`;
+      wrap.appendChild(card);
+    }
+    host.appendChild(wrap);
+  }
+
+  function setAIGenerateLoading(loading) {
+    state.aiGenerating = loading;
+    const panel = $("ai-workout-generator");
+    const btn = $("ai-workout-generate");
+    const spinner = $("ai-workout-generate-spinner");
+    const label = $("ai-workout-generate-label");
+    const prompt = $("ai-workout-prompt");
+    if (panel) panel.classList.toggle("ai-workout-panel--loading", loading);
+    if (btn) {
+      btn.disabled = loading;
+      btn.setAttribute("aria-busy", loading ? "true" : "false");
+    }
+    if (spinner) spinner.hidden = !loading;
+    if (label) {
+      label.textContent = loading ? "Building your workout…" : "Generate Workout with AI";
+    }
+    if (prompt) prompt.disabled = loading;
+  }
+
+  function setAIWorkoutStatus(message, { isError = false } = {}) {
+    const el = $("ai-workout-status");
+    if (!el) return;
+    el.textContent = message || "";
+    el.classList.toggle("ai-workout-panel__status--error", isError);
+  }
+
+  function ensureSessionVisibleForAI() {
+    if (!state.metrics) state.metrics = computeEngineMetrics();
+    const discipline = getDiscipline();
+    const setup = getSetup();
+
+    if (!state.workout) {
+      state.workout = {
+        session_mode: "standard_endurance_strength",
+        load_tier: "standard",
+        warmup: [],
+        main: [],
+        cooldown: [],
+        allocatedLoad: 0,
+        adjustedTarget: state.metrics.targetLoad,
+        intensityScale: 1,
+        message: null,
+        meta: { daysToGoal: state.metrics.daysToGoal, aiGenerated: true }
+      };
+    }
+
+    $("active-session").hidden = false;
+    $("workout-card").hidden = false;
+    $("wrap-warmup").hidden = !state.workout.warmup.length;
+    $("wrap-main").hidden = false;
+    $("wrap-cooldown").hidden = !state.workout.cooldown.length;
+
+    const goalHead = $("session-goal-headline");
+    goalHead.textContent = `AI · ${discipline.label}`;
+
+    $("why-hook-text").textContent =
+      "This main set was built from your prompt. Refine it anytime in the AI builder above.";
+    $("why-engine-line").textContent = buildSessionWhyQualitative({
+      tsb: state.metrics.stress.tsb,
+      periodKey: state.metrics.periodKey,
+      sessionMode: state.workout.session_mode,
+      loadTier: state.workout.load_tier
+    });
+    $("coach-text").textContent = coachNoteForSetup(setup.id);
+    renderSessionModeLine(state.workout);
+
+    if (state.phaseUi === "idle") {
+      setSessionCtaToPause();
+    }
+    state.phaseUi = "workout";
+    setWorkoutProgressVisible(true);
+  }
+
+  function applyAIMainWorkout(blocks) {
+    const previousMain = state.workout?.main || [];
+    const previousUids = new Set(previousMain.map((b) => b.block_uid));
+    state.workout.main = blocks;
+    state.workout.allocatedLoad = blocks.reduce(
+      (s, b) => s + (b.planned_load_units || 0),
+      0
+    );
+    if (state.workout.meta) state.workout.meta.aiGenerated = true;
+
+    for (const uid of previousUids) {
+      if (!blocks.some((b) => b.block_uid === uid)) {
+        delete state.actualByBlockId[uid];
+      }
+    }
+
+    $("main-host")?.removeAttribute("aria-busy");
+    $("wrap-main").hidden = false;
+    initWorkoutLayout();
+    $("main-host")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  async function onAIWorkoutGenerate() {
+    const promptEl = $("ai-workout-prompt");
+    const promptText = promptEl?.value?.trim() || "";
+    if (!promptText) {
+      setAIWorkoutStatus("Describe the workout you want to build.", { isError: true });
+      promptEl?.focus();
+      return;
+    }
+
+    setAIWorkoutStatus("");
+    setAIGenerateLoading(true);
+    ensureSessionVisibleForAI();
+
+    const mainHost = $("main-host");
+    renderWorkoutSkeleton(mainHost, 4);
+
+    try {
+      const refining = state.lastAIExercises.length > 0;
+      const { exercises, source } = await generateAIWorkout(promptText, {
+        previousExercises: refining ? state.lastAIExercises : []
+      });
+      state.lastAIExercises = exercises;
+      const discipline = getDiscipline();
+      const blocks = aiExercisesToWorkoutBlocks(exercises, discipline.id);
+      applyAIMainWorkout(blocks);
+      const suffix = refining ? "Workout updated from your refinement." : "Workout ready — mark exercises done as you go.";
+      setAIWorkoutStatus(
+        `${suffix}${source === "mock" ? " (demo AI — connect an API when ready.)" : ""}`
+      );
+    } catch (err) {
+      mainHost.removeAttribute("aria-busy");
+      if (state.workout?.main?.length) {
+        renderPhase(mainHost, state.workout.main, { showSwap: true });
+      } else {
+        mainHost.innerHTML = "";
+      }
+      setAIWorkoutStatus(err.message || "Could not generate workout.", { isError: true });
+    } finally {
+      setAIGenerateLoading(false);
     }
   }
 
@@ -750,10 +987,8 @@ export function createSessionPartner($) {
   function setSessionCtaToPause() {
     const btn = $("session-start");
     if (!btn) return;
-    btn.classList.remove("session-start-anim");
     $("briefing-area")?.classList.add("session-briefing--in-session");
-    const label = btn.querySelector(".session-start-anim__text");
-    if (label) label.textContent = "Pause";
+    btn.textContent = "Pause";
     btn.setAttribute("aria-label", "Pause session");
   }
 
@@ -763,8 +998,7 @@ export function createSessionPartner($) {
       $(id)?.classList.toggle("session-region--paused", state.briefingPaused);
     }
     const btn = $("session-start");
-    const label = btn?.querySelector(".session-start-anim__text");
-    if (label) label.textContent = state.briefingPaused ? "Resume" : "Pause";
+    if (btn) btn.textContent = state.briefingPaused ? "Resume" : "Pause";
     btn?.setAttribute(
       "aria-label",
       state.briefingPaused ? "Resume session" : "Pause session"
@@ -850,7 +1084,6 @@ export function createSessionPartner($) {
     $("coach-text").textContent = coachNoteForSetup(setup.id);
     renderSessionModeLine(w);
     initWorkoutLayout();
-    elevateBriefingAboveSession();
     setSessionCtaToPause();
     $("briefing-area")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -1015,6 +1248,13 @@ export function createSessionPartner($) {
     if (copyCoros) copyCoros.addEventListener("click", onCopyCorosBlock);
     wirePlanningInputSync();
     $("swap-dialog-close").addEventListener("click", () => $("swap-dialog").close());
+    $("ai-workout-generate")?.addEventListener("click", onAIWorkoutGenerate);
+    $("ai-workout-prompt")?.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) {
+        ev.preventDefault();
+        onAIWorkoutGenerate();
+      }
+    });
   }
 
   return { init };

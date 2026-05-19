@@ -44,14 +44,42 @@
           </span>
           <span class="app-navbar-wordmark">training</span>
         </a>
-        <nav class="app-navbar-actions" aria-label="Primary">
-          <a class="app-navbar-link" href="settings.html">
-            <span class="app-navbar-link-icon pi pi-user" aria-hidden="true"></span>
-            <span class="app-navbar-link-label">Profile</span>
-          </a>
-        </nav>
+        <time class="app-navbar-date" id="app-navbar-date" datetime=""></time>
+        <a
+          class="app-navbar-profile"
+          id="app-navbar-profile"
+          href="settings.html"
+          aria-label="Profile and settings"
+        >
+          <span
+            class="app-navbar-profile-avatar"
+            id="app-navbar-profile-initials"
+            aria-hidden="true"
+            >—</span
+          >
+          <span class="app-navbar-profile-name" id="app-navbar-profile-name">Profile</span>
+          <span class="app-navbar-profile-icon" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+            >
+              <circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.35" />
+              <path
+                d="M6 20c0-4 2.7-6 6-6s6 2 6 6"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </a>
       </div>
     </header>
+    <script type="module" src="js/navbar.js"></script>
 
     <main class="dashboard-main">
       <p id="dash-error" class="dash-error" hidden></p>
@@ -62,7 +90,7 @@
         <div class="dashboard-hero-stack">
           <section class="dashboard-hero-welcome" aria-labelledby="dash-welcome-h">
             <div class="dashboard-welcome-inner">
-              <div class="dashboard-welcome-text">
+              <div class="dashboard-welcome-copy">
                 <div class="dashboard-card-visual" aria-hidden="true">
                   <svg
                     class="dashboard-card-visual-icon"
@@ -88,16 +116,56 @@
                     />
                   </svg>
                 </div>
-                <h3 id="dash-welcome-h" class="dashboard-welcome-heading">
-                  Welcome back
-                </h3>
+                <div class="dashboard-welcome-heading-row">
+                  <h3 id="dash-welcome-h" class="dashboard-welcome-heading">
+                    Welcome back
+                  </h3>
+                  <svg
+                    class="dashboard-welcome-heading-lemon"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    focusable="false"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M12 4c-4.5 2.5-7 6.5-7 11.5 0 4.5 3.5 8 7 8s7-3.5 7-8C19 10.5 16.5 6.5 12 4z"
+                      fill="rgba(252,221,204,0.65)"
+                      stroke="#262626"
+                      stroke-width="1.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M12 4v16M9 10h6M10.5 14h3"
+                      stroke="#262626"
+                      stroke-width="1.1"
+                      stroke-linecap="round"
+                      opacity="0.7"
+                    />
+                  </svg>
+                </div>
                 <p id="dash-welcome-lead" class="dashboard-welcome-lead">
                   Open today’s briefing, run the ritual, and log load in one flow.
                 </p>
               </div>
-              <p class="dashboard-cta-wrap dashboard-cta-wrap--welcome">
-                <a class="dashboard-cta" href="session.html">Start today’s session</a>
-              </p>
+              <div class="dashboard-welcome-aside">
+                <figure class="dashboard-welcome-doodle" aria-hidden="true">
+                  <img
+                    class="dashboard-welcome-doodle__img"
+                    src="illustrations/dashboard-welcome-doodle.svg"
+                    alt=""
+                    width="360"
+                    height="220"
+                    decoding="async"
+                  />
+                </figure>
+                <p class="dashboard-cta-wrap dashboard-cta-wrap--welcome">
+                  <a class="dashboard-cta" href="session.html">Start today’s session</a>
+                </p>
+              </div>
             </div>
           </section>
 
@@ -144,12 +212,42 @@
                 />
               </svg>
             </div>
-            <h3 id="dash-week-h">Past 7 days</h3>
+            <h3 id="dash-week-h">Last 5 weeks</h3>
             <p id="dash-week-total" class="dashboard-week-total"></p>
-            <div id="dash-week-chart" class="dashboard-week-chart"></div>
+            <div class="training-heat-map" aria-describedby="dash-week-chart-caption">
+              <div class="training-heat-map__frame">
+                <div class="training-heat-map__weekdays" aria-hidden="true">
+                  <span>M</span>
+                  <span>T</span>
+                  <span>W</span>
+                  <span>T</span>
+                  <span>F</span>
+                  <span>S</span>
+                  <span>S</span>
+                </div>
+                <div id="dash-week-chart" class="training-heat-map__chart"></div>
+              </div>
+              <ul class="training-heat-map__legend" aria-label="Volume scale">
+                <li>
+                  <span class="training-heat-map__swatch training-heat-map__swatch--0"></span>
+                  Rest
+                </li>
+                <li>
+                  <span class="training-heat-map__swatch training-heat-map__swatch--1"></span>
+                  Light
+                </li>
+                <li>
+                  <span class="training-heat-map__swatch training-heat-map__swatch--2"></span>
+                  Medium
+                </li>
+                <li>
+                  <span class="training-heat-map__swatch training-heat-map__swatch--3"></span>
+                  High
+                </li>
+              </ul>
+            </div>
             <p id="dash-week-chart-caption" class="dashboard-week-chart-caption">
-              Relative volume this week (UTC). Bar height shows how busy each day
-              was compared to the strongest day in this window — no load numbers on the card.
+              Five-week calendar (UTC). Icons show session type; color intensity reflects training load.
             </p>
           </section>
           </div>
@@ -157,41 +255,67 @@
       </section>
 
       <div class="dashboard-grid" role="list">
-        <article class="dashboard-card" aria-labelledby="card-goal-h">
-          <h2 id="card-goal-h">Goal</h2>
-          <p class="dashboard-card-label" id="dash-goal-label">—</p>
-          <p class="dashboard-metric">
-            <mark id="dash-goal-date">—</mark>
-          </p>
-          <p class="dashboard-card-meta">
-            <span id="dash-days">—</span> out
-          </p>
+        <article class="dashboard-card dashboard-metric-card" aria-labelledby="card-goal-h">
+          <div class="dashboard-metric-card__head">
+            <span class="dashboard-metric-card__icon" aria-hidden="true">
+              <svg class="dashboard-metric-card__svg" viewBox="0 0 24 24" width="12" height="12" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false"><path d="M8 20V10l4-6 4 6v10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 20h11" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+            </span>
+            <h2 id="card-goal-h">Goal</h2>
+          </div>
+          <div class="dashboard-metric-card__body">
+            <p class="dashboard-metric-card__title" id="dash-goal-label">—</p>
+            <p class="dashboard-metric-card__meta-line">
+              <span id="dash-goal-date">—</span>
+              <span class="dashboard-metric-card__meta-sep" aria-hidden="true">·</span>
+              <span id="dash-days">—</span>
+            </p>
+          </div>
         </article>
 
-        <article class="dashboard-card" aria-labelledby="card-stress-h">
-          <h2 id="card-stress-h">How you’re trending</h2>
-          <p class="dashboard-card-meta">From your recent training log (UTC)</p>
-          <p id="dash-readiness" class="dashboard-readiness-blurb"></p>
+        <article class="dashboard-card dashboard-metric-card" aria-labelledby="card-stress-h">
+          <div class="dashboard-metric-card__head">
+            <span class="dashboard-metric-card__icon" aria-hidden="true">
+              <svg class="dashboard-metric-card__svg" viewBox="0 0 24 24" width="12" height="12" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false"><path d="M5 16l4-6 4 4 6-9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h2 id="card-stress-h">Trending</h2>
+          </div>
+          <div class="dashboard-metric-card__body dashboard-metric-card__body--trend">
+            <p id="dash-trend-status" class="dashboard-trend-hero">—</p>
+          </div>
+          <p id="dash-trend-sub" class="dashboard-metric-card__foot">—</p>
         </article>
 
-        <article class="dashboard-card" aria-labelledby="card-phase-h">
-          <h2 id="card-phase-h">Phase</h2>
-          <p class="dashboard-metric">
-            <mark id="dash-phase">—</mark>
-          </p>
-          <p class="dashboard-card-meta">From athlete profile</p>
+        <article class="dashboard-card dashboard-metric-card" aria-labelledby="card-phase-h">
+          <div class="dashboard-metric-card__head">
+            <span class="dashboard-metric-card__icon" aria-hidden="true">
+              <svg class="dashboard-metric-card__svg" viewBox="0 0 24 24" width="12" height="12" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false"><path d="M5 7.5h14M7 11.5h10M9 15.5h6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+            </span>
+            <h2 id="card-phase-h">Phase</h2>
+          </div>
+          <div class="dashboard-metric-card__body dashboard-metric-card__body--phase">
+            <p id="dash-phase" class="dashboard-phase-hero">—</p>
+            <p class="dashboard-metric-card__meta dashboard-metric-card__meta--phase">From athlete profile</p>
+          </div>
         </article>
 
-        <article class="dashboard-card" id="dash-last-row" aria-labelledby="card-last-h">
-          <h2 id="card-last-h">Last logged day</h2>
-          <p class="dashboard-metric">
-            <mark id="dash-last-date">—</mark>
-          </p>
-          <p>
-            <span class="dashboard-last-load-label">Session volume</span>
-            <strong id="dash-last-load" class="dashboard-last-load-qual">—</strong>
-          </p>
-          <p class="dashboard-card-meta" id="dash-last-notes">—</p>
+        <article class="dashboard-card dashboard-metric-card" id="dash-last-row" aria-labelledby="card-last-h">
+          <div class="dashboard-metric-card__head">
+            <span class="dashboard-metric-card__icon" aria-hidden="true">
+              <svg class="dashboard-metric-card__svg" viewBox="0 0 24 24" width="12" height="12" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false"><circle cx="12" cy="12" r="7.25" stroke="currentColor" stroke-width="1.35"/><path d="M12 8v4.25l2.75 2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h2 id="card-last-h">Last logged</h2>
+          </div>
+          <div class="dashboard-metric-card__body">
+            <p id="dash-last-date" class="dashboard-metric-card__date">—</p>
+            <div class="dashboard-last-metrics">
+              <span id="dash-last-session-tag" class="dashboard-session-tag" hidden></span>
+              <p class="dashboard-last-volume">
+                <span class="dashboard-last-volume-label">Session volume</span>
+                <strong id="dash-last-load" class="dashboard-last-volume-value">—</strong>
+              </p>
+            </div>
+          </div>
+          <p id="dash-last-notes" class="dashboard-metric-card__foot" hidden>—</p>
         </article>
 
         <article class="dashboard-card dashboard-card-wide" aria-labelledby="card-lib-h">

@@ -1,38 +1,32 @@
 import { loadAppData } from "./storage.js";
 import { computeStressBalance } from "./macrocycle.js";
 import { daysBetweenUtc } from "./specificity.js";
-import { predictSetupDiscipline, buildHumanReadinessHeadlineHtml } from "./briefing.js";
+import { predictSetupDiscipline } from "./briefing.js";
+import {
+  resolveHeatMapCells,
+  renderTrainingHeatMap,
+  generateMockHeatMapDays
+} from "./training-heat-map.js";
+import { formatPhaseTagLabel } from "./phase-tags.js";
+
+const GOAL_HEADER_ICONS = {
+  focus: `<svg class="dashboard-goal-header-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="7.25" stroke="currentColor" stroke-width="1.35"/><circle cx="12" cy="12" r="3.25" stroke="currentColor" stroke-width="1.2" opacity="0.55"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>`,
+  phase: `<svg class="dashboard-goal-header-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><path d="M5 7.5h14M7 11.5h10M9 15.5h6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>`,
+  race: `<svg class="dashboard-goal-header-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><path d="M6 19V8.5l3.5-5 3 4.5L16 6l3 5.5V19" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+
+function buildGoalItemMarkup(row, iconKey) {
+  return `<div class="dashboard-goal-stack">
+    <div class="dashboard-goal-header">
+      <span class="dashboard-goal-header-icon">${GOAL_HEADER_ICONS[iconKey]}</span>
+      <span class="dashboard-goal-label">${row.label}</span>
+    </div>
+    <p class="dashboard-goal-text">${row.body}</p>
+  </div>`;
+}
 
 function todayYmd() {
   return new Date().toISOString().slice(0, 10);
-}
-
-function addDaysUtcYmd(ymd, deltaDays) {
-  const parts = ymd.split("-").map(Number);
-  const dt = new Date(
-    Date.UTC(parts[0], parts[1] - 1, parts[2] + deltaDays, 12, 0, 0)
-  );
-  return dt.toISOString().slice(0, 10);
-}
-
-function formatDayHeading(ymd) {
-  const parts = ymd.split("-").map(Number);
-  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12, 0, 0));
-  return new Intl.DateTimeFormat("en", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC"
-  }).format(dt);
-}
-
-function formatDayShort(ymd) {
-  const parts = ymd.split("-").map(Number);
-  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12, 0, 0));
-  return new Intl.DateTimeFormat("en", {
-    weekday: "short",
-    timeZone: "UTC"
-  }).format(dt);
 }
 
 function buildHistoryMap(history) {
@@ -64,31 +58,42 @@ function renderTodaysGoals(athlete, knowledge, anchor, daysToGoal) {
       ? "from your weekly plan"
       : "from your saved defaults";
 
+  const phaseKey = athlete.current_phase || "";
+  const phaseLabel = phaseKey ? formatPhaseTagLabel(phaseKey) : "—";
+
   const structuredItems = [
     {
+      icon: "focus",
       label: "Planned focus",
       body: `${discLabel} at <mark>${setupLabel}</mark> (${plannedSource})`
     },
     {
+      icon: "phase",
       label: "Phase",
-      body: `<mark>${athlete.current_phase || "—"}</mark> — match session intent to this block of training.`
+      body: `Focusing on <strong class="dashboard-goal-keyword">${phaseLabel}</strong> — match session intent to this block of training.`
     },
     {
+      icon: "race",
       label: "Race lens",
       body: raceBody
     }
   ];
 
-  for (const row of structuredItems) {
+  structuredItems.forEach((row, index) => {
     const li = document.createElement("li");
-    li.innerHTML = `<div class="dashboard-goal-stack"><span class="dashboard-goal-label">${row.label}</span><span class="dashboard-goal-text">${row.body}</span></div>`;
+    li.className =
+      index === 0
+        ? "dashboard-goal-item dashboard-goal-item--primary"
+        : "dashboard-goal-item dashboard-goal-item--neutral";
+    li.innerHTML = buildGoalItemMarkup(row, row.icon);
     ul.appendChild(li);
-  }
+  });
 
   if (Array.isArray(athlete.today_goals) && athlete.today_goals.length) {
     athlete.today_goals.forEach((g) => {
       const li = document.createElement("li");
-      li.className = "dashboard-goal-item--plain";
+      li.className =
+        "dashboard-goal-item dashboard-goal-item--neutral dashboard-goal-item--plain";
       const wrap = document.createElement("div");
       wrap.className = "dashboard-goal-stack";
       const span = document.createElement("span");
@@ -104,109 +109,28 @@ function renderTodaysGoals(athlete, knowledge, anchor, daysToGoal) {
 function renderWeekSummary(athlete, anchor) {
   const histMap = buildHistoryMap(athlete.history);
   const chartRoot = $("dash-week-chart");
-  chartRoot.innerHTML = "";
-  let daysWithData = 0;
-  /** @type {{ ymd: string; load: number | null; notes: string; shortDay: string; longLabel: string }[]} */
-  const entries = [];
-
-  for (let i = -6; i <= 0; i++) {
-    const ymd = addDaysUtcYmd(anchor, i);
-    const row = histMap.get(ymd);
-    const load =
-      row && typeof row.daily_load === "number" ? row.daily_load : null;
-    if (load != null) {
-      daysWithData += 1;
-    }
-    const notes =
-      row && row.notes && typeof row.notes === "string"
-        ? row.notes.trim()
-        : "";
-    entries.push({
-      ymd,
-      load,
-      notes,
-      shortDay: formatDayShort(ymd),
-      longLabel: formatDayHeading(ymd)
-    });
-  }
-
   const totalEl = $("dash-week-total");
-  if (daysWithData === 0) {
-    chartRoot.removeAttribute("role");
-    chartRoot.removeAttribute("aria-label");
-    chartRoot.removeAttribute("aria-describedby");
-    totalEl.textContent =
-      "No sessions logged in this 7-day window yet — start a session to build the picture.";
-    const empty = document.createElement("p");
-    empty.className = "dashboard-week-chart-empty";
-    empty.textContent =
-      "Bars appear after at least one day has a training entry in history.";
-    chartRoot.appendChild(empty);
-    return;
+
+  const mockDays = generateMockHeatMapDays(anchor);
+  const cells = resolveHeatMapCells(anchor, histMap, {
+    useMockWhenMissing: true,
+    mockDays
+  });
+
+  const stats = renderTrainingHeatMap(chartRoot, cells, anchor);
+  const loggedFromHistory = cells.filter(
+    (c) =>
+      !c.isFuture &&
+      histMap.has(c.date) &&
+      typeof histMap.get(c.date)?.daily_load === "number"
+  ).length;
+
+  if (loggedFromHistory === 0) {
+    totalEl.innerHTML =
+      'Preview uses demo volume data — <mark>log sessions</mark> to replace squares with your history.';
+  } else {
+    totalEl.textContent = `${stats.activeDays} training days in the last 5 weeks · ${stats.highDays} high-volume days (UTC).`;
   }
-
-  chartRoot.setAttribute("role", "img");
-  chartRoot.setAttribute("aria-describedby", "dash-week-chart-caption");
-
-  totalEl.textContent = `You logged training on ${daysWithData} of the last 7 days (UTC).`;
-
-  const numericLoads = entries
-    .filter((e) => e.load != null)
-    .map((e) => /** @type {number} */ (e.load));
-  const maxLoad = Math.max(1, ...numericLoads);
-
-  const inner = document.createElement("div");
-  inner.className = "dashboard-week-chart-inner";
-
-  const ariaParts = [];
-  for (const e of entries) {
-    const col = document.createElement("div");
-    col.className = "dashboard-week-bar-col";
-    const titleBits = [e.longLabel];
-    if (e.load != null) titleBits.push("training logged");
-    else titleBits.push("rest day");
-    if (e.notes) titleBits.push(e.notes);
-    col.title = titleBits.join(" · ");
-
-    const track = document.createElement("div");
-    track.className = "dashboard-week-bar-track";
-    if (e.load == null) {
-      track.classList.add("is-empty");
-    } else {
-      track.classList.add("has-load");
-      const pct = Math.round((e.load / maxLoad) * 100);
-      const fill = document.createElement("div");
-      fill.className = "dashboard-week-bar-fill";
-      fill.style.height = `${pct}%`;
-      if (pct >= 100) {
-        fill.classList.add("is-full");
-      }
-      track.appendChild(fill);
-    }
-
-    const label = document.createElement("span");
-    label.className = "dashboard-week-bar-label";
-    label.textContent = e.shortDay;
-
-    const val = document.createElement("span");
-    val.className =
-      e.load == null
-        ? "dashboard-week-bar-value is-missing"
-        : "dashboard-week-bar-value";
-    val.textContent = e.load == null ? "—" : "·";
-
-    col.append(track, label, val);
-
-    inner.appendChild(col);
-    ariaParts.push(
-      e.load == null
-        ? `${e.longLabel}: no entry${e.notes ? `; ${e.notes}` : ""}`
-        : `${e.longLabel}: training day${e.notes ? `; ${e.notes}` : ""}`
-    );
-  }
-
-  chartRoot.appendChild(inner);
-  chartRoot.setAttribute("aria-label", ariaParts.join(". "));
 }
 
 function $(id) {
@@ -217,6 +141,50 @@ function lastHistoryEntry(history) {
   if (!history || !history.length) return null;
   const sorted = [...history].sort((a, b) => a.date.localeCompare(b.date));
   return sorted[sorted.length - 1];
+}
+
+function trendingCardFromTsb(tsb) {
+  const fresh = tsb > 0;
+  return {
+    status: fresh ? "Fresh" : "Fatigued",
+    subtext: fresh
+      ? "Perfect day for a high-intensity session."
+      : "Focus on technique or recovery today.",
+    fresh
+  };
+}
+
+function formatSessionModeLabel(key) {
+  if (!key) return "";
+  return String(key).replace(/_/g, " ").toUpperCase();
+}
+
+function extractSessionModeFromEntry(entry) {
+  if (!entry) return null;
+  if (entry.session_mode) return entry.session_mode;
+  const notes = entry.notes;
+  if (!notes || typeof notes !== "string") return null;
+  const trimmed = notes.trim();
+  const sessionMatch = trimmed.match(/^session\s+([\w_]+)/i);
+  if (sessionMatch) return sessionMatch[1];
+  if (/^[a-z]+(_[a-z0-9]+)+$/i.test(trimmed)) return trimmed;
+  return null;
+}
+
+function humanNotesFromEntry(entry) {
+  if (!entry?.notes) return "";
+  const notes = String(entry.notes).trim();
+  const sessionMatch = notes.match(/^session\s+([\w_]+)(?:\s*[·\-–]\s*(.*))?$/i);
+  if (sessionMatch) return (sessionMatch[2] || "").trim();
+  if (extractSessionModeFromEntry(entry) === notes) return "";
+  return notes;
+}
+
+function dailyLoadQualLabel(raw) {
+  if (typeof raw !== "number" || !Number.isFinite(raw)) return "—";
+  if (raw < 40) return "Light day";
+  if (raw < 70) return "Moderate day";
+  return "Heavier day";
 }
 
 async function init() {
@@ -243,23 +211,54 @@ async function init() {
   }
 
   $("dash-goal-label").textContent = athlete.goal_label || "Goal";
-  $("dash-goal-date").textContent = athlete.goal_date;
+  $("dash-goal-date").textContent = athlete.goal_date || "—";
   $("dash-days").textContent =
-    daysToGoal > 0 ? `${daysToGoal} days` : daysToGoal === 0 ? "Goal day" : "Past goal";
-  $("dash-phase").textContent = athlete.current_phase || "—";
-  $("dash-readiness").innerHTML = buildHumanReadinessHeadlineHtml(stress.tsb);
+    daysToGoal > 0
+      ? `${daysToGoal} days out`
+      : daysToGoal === 0
+        ? "Goal day"
+        : "Past goal";
+
+  const phaseKey = athlete.current_phase || "";
+  $("dash-phase").textContent = phaseKey ? formatPhaseTagLabel(phaseKey) : "—";
+
+  const trend = trendingCardFromTsb(stress.tsb);
+  const trendHero = $("dash-trend-status");
+  const trendSub = $("dash-trend-sub");
+  if (trendHero) {
+    trendHero.textContent = trend.status;
+    trendHero.classList.toggle("dashboard-trend-hero--fresh", trend.fresh);
+    trendHero.classList.toggle("dashboard-trend-hero--fatigued", !trend.fresh);
+  }
+  if (trendSub) trendSub.textContent = trend.subtext;
 
   if (last) {
     $("dash-last-date").textContent = last.date;
-    const raw = last.daily_load;
-    let qual = "—";
-    if (typeof raw === "number" && Number.isFinite(raw)) {
-      if (raw < 40) qual = "Light day";
-      else if (raw < 70) qual = "Moderate day";
-      else qual = "Heavier day";
+    $("dash-last-load").textContent = dailyLoadQualLabel(last.daily_load);
+
+    const sessionTag = $("dash-last-session-tag");
+    const modeKey = extractSessionModeFromEntry(last);
+    if (sessionTag) {
+      if (modeKey) {
+        sessionTag.textContent = formatSessionModeLabel(modeKey);
+        sessionTag.hidden = false;
+      } else {
+        sessionTag.textContent = "";
+        sessionTag.hidden = true;
+      }
     }
-    $("dash-last-load").textContent = qual;
-    $("dash-last-notes").textContent = last.notes || "—";
+
+    const notesEl = $("dash-last-notes");
+    const humanNotes = humanNotesFromEntry(last);
+    if (notesEl) {
+      if (humanNotes) {
+        notesEl.textContent = humanNotes;
+        notesEl.hidden = false;
+      } else {
+        notesEl.textContent = "";
+        notesEl.hidden = true;
+      }
+    }
   } else {
     $("dash-last-row").hidden = true;
   }

@@ -44,135 +44,59 @@
           </span>
           <span class="app-navbar-wordmark">training</span>
         </a>
-        <nav class="app-navbar-actions" aria-label="Primary">
-          <a class="app-navbar-link" href="settings.html">
-            <span class="app-navbar-link-icon pi pi-user" aria-hidden="true"></span>
-            <span class="app-navbar-link-label">Profile</span>
-          </a>
-        </nav>
+        <time class="app-navbar-date" id="app-navbar-date" datetime=""></time>
+        <a
+          class="app-navbar-profile"
+          id="app-navbar-profile"
+          href="settings.html"
+          aria-label="Profile and settings"
+        >
+          <span
+            class="app-navbar-profile-avatar"
+            id="app-navbar-profile-initials"
+            aria-hidden="true"
+            >—</span
+          >
+          <span class="app-navbar-profile-name" id="app-navbar-profile-name">Profile</span>
+          <span class="app-navbar-profile-icon" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+            >
+              <circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.35" />
+              <path
+                d="M6 20c0-4 2.7-6 6-6s6 2 6 6"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </a>
       </div>
     </header>
+    <script type="module" src="js/navbar.js"></script>
 
     <main id="app-main" class="session-main">
       <div class="session-intro">
         <p id="load-error" class="dash-error" hidden></p>
-        <nav class="app-breadcrumb" aria-label="Navigation">
-          <span class="app-breadcrumb-accent" aria-hidden="true"></span>
-          <div class="app-breadcrumb-body">
-            <a class="app-breadcrumb-link" href="index.html">Dashboard</a>
-            <span class="app-breadcrumb-sep" aria-hidden="true">·</span>
-            <a class="app-breadcrumb-link" href="settings.html">Profile &amp; library</a>
-          </div>
+        <nav class="app-page-nav" aria-label="Section">
+          <a class="app-page-nav__link" href="index.html">Dashboard</a>
+          <span class="app-page-nav__sep" aria-hidden="true">·</span>
+          <a class="app-page-nav__link" href="settings.html">Profile &amp; library</a>
         </nav>
         <p class="app-session-data app-session-data--soft">
           Your profile and library load when you open this page.
         </p>
       </div>
 
-      <section id="active-session" hidden>
-        <p id="ritual-status" role="status" aria-live="assertive"></p>
-        <h1 id="session-goal-headline">Session goal</h1>
-
-        <div
-          id="session-workout-progress"
-          class="session-workout-progress"
-          hidden
-          aria-label="Exercise completion"
-        >
-          <div class="session-workout-progress-row">
-            <div
-              id="session-workout-progress-bar"
-              class="session-workout-progress-track"
-              role="progressbar"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
-            >
-              <span
-                id="session-workout-progress-fill"
-                class="session-workout-progress-fill"
-              ></span>
-            </div>
-            <span id="session-workout-progress-label" class="session-workout-progress-label">0 / 0</span>
-          </div>
-        </div>
-
-        <article id="workout-card" hidden aria-labelledby="workout-heading">
-          <h2 id="workout-heading" class="visually-hidden">Workout</h2>
-
-          <section id="why-hook-section" aria-labelledby="why-hook-h">
-            <h3 id="why-hook-h">Why this session</h3>
-            <p id="why-hook-text"></p>
-            <p id="why-engine-line"></p>
-          </section>
-
-          <section id="coach-in-card" aria-labelledby="coach-in-h">
-            <h3 id="coach-in-h">Coach’s note</h3>
-            <p id="coach-text"></p>
-          </section>
-
-          <p id="session-mode-line"></p>
-
-          <section id="wrap-warmup" class="workout-phase-group" aria-labelledby="warmup-h">
-            <h3 id="warmup-h" class="workout-phase-heading">Warm-up</h3>
-            <div id="warmup-host" class="stack workout-phase-stack"></div>
-          </section>
-
-          <section id="wrap-main" class="workout-phase-group" hidden aria-labelledby="main-h">
-            <h3 id="main-h" class="workout-phase-heading">Main workout</h3>
-            <div id="main-host" class="stack workout-phase-stack"></div>
-          </section>
-
-          <section id="wrap-cooldown" class="workout-phase-group" hidden aria-labelledby="cool-h">
-            <h3 id="cool-h" class="workout-phase-heading">Cool-down</h3>
-            <div id="cooldown-host" class="stack workout-phase-stack"></div>
-          </section>
-        </article>
-
-        <section
-          id="complete-section"
-          class="stack session-complete-card"
-          hidden
-          aria-labelledby="complete-h"
-        >
-          <h2 id="complete-h">Session complete</h2>
-          <p id="ritual-hint">
-            Finishing saves the day to your history and prepares an export you can
-            paste into notes.
-          </p>
-          <button type="button" id="finish-session">
-            Finish and log session
-          </button>
-          <div class="session-complete-notes-toggle">
-            <label class="session-complete-notes-checkbox-label" for="show-session-notes">
-              <input
-                type="checkbox"
-                id="show-session-notes"
-                class="session-complete-notes-checkbox"
-              />
-              <span>Add note</span>
-            </label>
-          </div>
-          <div id="session-notes-panel" class="session-notes-panel" hidden>
-            <label for="session-summary-text">Notes summary</label>
-            <textarea id="session-summary-text" rows="14" readonly></textarea>
-            <button type="button" id="copy-summary">Copy notes summary</button>
-          </div>
-          <details class="coros-export-details">
-            <summary class="coros-export-summary">Optional: structured export</summary>
-            <p class="coros-export-hint">
-              For tools that expect key=value lines. Most people can ignore this.
-            </p>
-            <pre id="coros-manual-export" class="coros-manual-pre" tabindex="0"></pre>
-            <button type="button" id="copy-coros-block" class="coros-export-copy">
-              Copy structured block
-            </button>
-          </details>
-        </section>
-      </section>
-
+      <div class="session-plan-stack">
       <section id="briefing-area" class="session-briefing-card" aria-labelledby="briefing-h">
-        <div class="session-briefing-head">
+        <div class="session-briefing-head session-surface-card__header">
           <div class="dashboard-card-visual" aria-hidden="true">
             <svg
               class="dashboard-card-visual-icon"
@@ -198,38 +122,16 @@
               />
             </svg>
           </div>
-          <div class="session-briefing-intro">
-            <h2 id="briefing-h" class="session-eyebrow-heading">Morning briefing</h2>
-            <p id="morning-headline" class="session-briefing-title"></p>
-            <p id="session-intent-line" class="session-intent-line"></p>
-            <div
-              id="session-effort-bar"
-              class="session-effort-bar"
-              role="group"
-              aria-label="Effort zones"
-            ></div>
-            <p class="session-briefing-cta">
-              <button
-                type="button"
-                id="session-start"
-                class="dashboard-cta session-start-cta session-start-anim"
-              >
-                <span
-                  class="session-start-anim__line session-start-anim__line--left"
-                  aria-hidden="true"
-                ></span>
-                <span
-                  class="session-start-anim__line session-start-anim__line--right"
-                  aria-hidden="true"
-                ></span>
-                <span class="session-start-anim__text">Start Session</span>
-                <span class="session-start-anim__drow1" aria-hidden="true"></span>
-                <span class="session-start-anim__drow2" aria-hidden="true"></span>
-              </button>
-            </p>
-          </div>
+          <h2 id="briefing-h" class="visually-hidden">Morning briefing</h2>
+          <p id="morning-headline" class="session-briefing-title"></p>
+          <p id="session-intent-line" class="session-intent-line"></p>
+          <div
+            id="session-effort-bar"
+            class="session-effort-bar"
+            role="group"
+            aria-label="Effort zones"
+          ></div>
         </div>
-
         <details id="advanced-stats" class="checkin-drawer">
           <summary class="checkin-drawer-summary">Session settings</summary>
           <p id="prediction-note" class="session-briefing-sub session-briefing-sub--in-drawer"></p>
@@ -350,7 +252,179 @@
             </fieldset>
           </form>
         </details>
+        <div class="session-briefing-footer session-surface-card__footer">
+          <p class="session-briefing-cta">
+            <button type="button" id="session-start" class="session-editorial-cta session-editorial-cta--primary session-start-cta">
+              Start Session
+            </button>
+          </p>
+        </div>
       </section>
+
+      <section id="active-session" class="session-workout-panel" hidden>
+        <p id="ritual-status" role="status" aria-live="assertive"></p>
+        <h1 id="session-goal-headline">Session goal</h1>
+
+        <div
+          id="session-workout-progress-anchor"
+          class="session-workout-progress-anchor"
+          aria-hidden="true"
+        ></div>
+        <div
+          id="session-workout-progress"
+          class="session-workout-progress session-workout-progress-sticky"
+          hidden
+          aria-label="Exercise completion"
+        >
+          <div class="session-workout-progress-row">
+            <div
+              id="session-workout-progress-bar"
+              class="session-workout-progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <span
+                id="session-workout-progress-fill"
+                class="session-workout-progress-fill"
+              ></span>
+            </div>
+            <span id="session-workout-progress-label" class="session-workout-progress-label">0 / 0</span>
+          </div>
+        </div>
+
+        <article id="workout-card" hidden aria-labelledby="workout-heading">
+          <h2 id="workout-heading" class="visually-hidden">Workout</h2>
+
+          <section id="why-hook-section" class="session-workout-note" aria-labelledby="why-hook-h">
+            <h3 id="why-hook-h">Why this session</h3>
+            <p id="why-hook-text"></p>
+            <p id="why-engine-line"></p>
+          </section>
+
+          <section id="coach-in-card" class="session-workout-note" aria-labelledby="coach-in-h">
+            <h3 id="coach-in-h">Coach’s note</h3>
+            <p id="coach-text"></p>
+          </section>
+
+          <p id="session-mode-line"></p>
+
+          <section id="wrap-warmup" class="workout-phase-group" aria-labelledby="warmup-h">
+            <h3 id="warmup-h" class="workout-phase-heading">Warm-up</h3>
+            <div id="warmup-host" class="stack workout-phase-stack"></div>
+          </section>
+
+          <section id="wrap-main" class="workout-phase-group" hidden aria-labelledby="main-h">
+            <h3 id="main-h" class="workout-phase-heading">Main workout</h3>
+            <div id="main-host" class="stack workout-phase-stack"></div>
+          </section>
+
+          <section id="wrap-cooldown" class="workout-phase-group" hidden aria-labelledby="cool-h">
+            <h3 id="cool-h" class="workout-phase-heading">Cool-down</h3>
+            <div id="cooldown-host" class="stack workout-phase-stack"></div>
+          </section>
+        </article>
+
+        <section
+          id="complete-section"
+          class="stack session-complete-card"
+          hidden
+          aria-labelledby="complete-h"
+        >
+          <h2 id="complete-h">Session complete</h2>
+          <p id="ritual-hint">
+            Finishing saves the day to your history and prepares an export you can
+            paste into notes.
+          </p>
+          <button
+            type="button"
+            id="finish-session"
+            class="session-complete-cta session-editorial-cta session-editorial-cta--primary"
+          >
+            Finish and Save
+          </button>
+          <div class="session-complete-notes-toggle">
+            <label class="session-complete-notes-checkbox-label" for="show-session-notes">
+              <input
+                type="checkbox"
+                id="show-session-notes"
+                class="session-complete-notes-checkbox visually-hidden"
+              />
+              <span class="session-complete-notes-checkbox-ui" aria-hidden="true"></span>
+              <span class="session-complete-notes-label">Add note</span>
+            </label>
+          </div>
+          <div id="session-notes-panel" class="session-notes-panel" hidden>
+            <label for="session-summary-text">Notes summary</label>
+            <textarea id="session-summary-text" rows="14" readonly></textarea>
+            <button type="button" id="copy-summary">Copy notes summary</button>
+          </div>
+          <details class="coros-export-details">
+            <summary class="coros-export-summary">
+              <span class="coros-export-summary__text">Optional: structured export</span>
+              <span class="coros-export-summary__chevron" aria-hidden="true"></span>
+            </summary>
+            <p class="coros-export-hint">
+              For tools that expect key=value lines. Most people can ignore this.
+            </p>
+            <pre id="coros-manual-export" class="coros-manual-pre" tabindex="0"></pre>
+            <button type="button" id="copy-coros-block" class="coros-export-copy">
+              Copy structured block
+            </button>
+          </details>
+        </section>
+      </section>
+
+
+      <section
+        id="ai-workout-generator"
+        class="ai-workout-panel session-plan-copilot"
+        aria-labelledby="ai-workout-heading"
+      >
+        <header class="ai-workout-panel__head session-surface-card__header">
+          <div class="ai-workout-panel__copy">
+            <div class="dashboard-card-visual" aria-hidden="true">
+              <span class="pi pi-sparkles dashboard-card-visual-icon" aria-hidden="true"></span>
+            </div>
+            <h2 id="ai-workout-heading" class="ai-workout-panel__title">
+              AI Workout Builder
+            </h2>
+            <p class="ai-workout-panel__subtitle">
+              Describe what you want — refine anytime with a follow-up prompt.
+            </p>
+          </div>
+        </header>
+        <p id="ai-workout-status" class="ai-workout-panel__status" role="status" aria-live="polite"></p>
+        <div class="ai-workout-panel__composer session-surface-card__footer">
+          <label class="ai-workout-panel__field" for="ai-workout-prompt">
+            <span class="visually-hidden">Workout description</span>
+            <textarea
+              id="ai-workout-prompt"
+              class="ai-workout-panel__textarea"
+              name="ai-workout-prompt"
+              rows="2"
+              placeholder="e.g., 45-minute full body strength workout with dumbbells"
+            ></textarea>
+          </label>
+          <div class="ai-workout-panel__actions">
+            <button
+              type="button"
+              id="ai-workout-generate"
+              class="ai-workout-panel__submit session-editorial-cta session-editorial-cta--secondary"
+            >
+              <span
+                id="ai-workout-generate-spinner"
+                class="ai-workout-panel__spinner"
+                hidden
+                aria-hidden="true"
+              ></span>
+              <span id="ai-workout-generate-label">Generate Workout with AI</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      </div>
 
       <dialog id="swap-dialog" aria-labelledby="swap-dialog-title">
         <div class="stack">
