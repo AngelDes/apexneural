@@ -81,6 +81,27 @@
     </header>
     <script type="module" src="js/navbar.js"></script>
 
+    <div
+      id="session-checkin-summary"
+      class="session-checkin-summary"
+      hidden
+      aria-label="Session settings summary"
+    >
+      <div class="session-checkin-summary__inner">
+        <p id="session-checkin-summary-text" class="session-checkin-summary__text"></p>
+        <button
+          type="button"
+          id="session-checkin-summary-edit"
+          class="session-checkin-summary__edit"
+          aria-expanded="false"
+          aria-controls="session-checkin-panel"
+        >
+          <i class="ph-thin ph-sliders" aria-hidden="true"></i>
+          <span class="visually-hidden">Edit session settings</span>
+        </button>
+      </div>
+    </div>
+
     <main id="app-main" class="session-main">
       <div class="session-intro">
         <p id="load-error" class="dash-error" hidden></p>
@@ -185,23 +206,39 @@
             aria-label="Effort zones"
           ></div>
         </div>
+        <div id="session-checkin-panel" class="session-checkin-panel">
         <details id="advanced-stats" class="checkin-drawer">
           <summary class="checkin-drawer-summary">Session settings</summary>
           <p id="prediction-note" class="session-briefing-sub session-briefing-sub--in-drawer"></p>
           <div class="stack session-briefing-controls">
-            <label for="subjective-range">
-              How you feel today
-              <output id="subjective-out" for="subjective-range">Medium</output>
-              <input
-                id="subjective-range"
-                type="range"
-                min="1"
-                max="5"
-                step="1"
-                value="4"
-                aria-valuemin="1"
-                aria-valuemax="5"
-              />
+            <label class="readiness-checkin" for="subjective-range">
+              <span class="readiness-checkin__head">
+                <span class="readiness-checkin__title">How you feel today</span>
+                <output
+                  id="subjective-out"
+                  class="readiness-checkin__value"
+                  for="subjective-range"
+                >Medium</output>
+              </span>
+              <span class="readiness-telemetry">
+                <span class="readiness-telemetry__rail" aria-hidden="true">
+                  <span class="readiness-telemetry__track"></span>
+                  <span class="readiness-telemetry__fill" id="subjective-range-fill"></span>
+                  <span class="readiness-telemetry__needle" id="subjective-range-needle"></span>
+                </span>
+                <input
+                  id="subjective-range"
+                  class="readiness-telemetry__input"
+                  type="range"
+                  min="1"
+                  max="5"
+                  step="1"
+                  value="4"
+                  aria-valuemin="1"
+                  aria-valuemax="5"
+                  aria-describedby="subjective-out"
+                />
+              </span>
             </label>
           </div>
           <form id="checkin-form" class="stack checkin-form">
@@ -269,20 +306,14 @@
                   />
                 </div>
               </div>
-              <div class="checkin-field-grid checkin-field-grid--double">
-                <label class="checkin-label" for="base-volume">
-                  <span class="checkin-label-text">Base macro volume</span>
-                  <input id="base-volume" type="number" min="0" step="1" />
-                </label>
-                <label class="checkin-label" for="phase-select">
-                  <span class="checkin-label-text" id="phase-select-label">Phase</span>
-                  <select
-                    id="phase-select"
-                    class="checkin-phase-select"
-                    name="session-phase"
-                    aria-labelledby="phase-select-label"
-                  ></select>
-                </label>
+              <div class="checkin-phase-field">
+                <span class="checkin-label-text" id="phase-select-label">Phase</span>
+                <div
+                  id="phase-select"
+                  class="phase-segmented"
+                  role="radiogroup"
+                  aria-labelledby="phase-select-label"
+                ></div>
               </div>
               <div class="checkin-advanced">
                 <input
@@ -305,6 +336,7 @@
             </fieldset>
           </form>
         </details>
+        </div>
         <div class="session-briefing-footer session-surface-card__footer">
           <p class="session-briefing-cta">
             <button type="button" id="session-start" class="session-editorial-cta session-editorial-cta--primary session-start-cta">
@@ -383,16 +415,25 @@
         >
           <h2 id="complete-h">Session complete</h2>
           <p id="ritual-hint">
-            Finishing saves the day to your history and prepares an export you can
-            paste into notes.
+            Save logs this session to your history and prepares a notes summary you
+            can copy below.
           </p>
-          <button
-            type="button"
-            id="finish-session"
-            class="session-complete-cta session-editorial-cta session-editorial-cta--primary"
-          >
-            Finish and Save
-          </button>
+          <div class="session-complete-actions">
+            <button
+              type="button"
+              id="download-session-json"
+              class="session-complete-cta session-editorial-cta session-editorial-cta--secondary"
+            >
+              Download JSON
+            </button>
+            <button
+              type="button"
+              id="finish-session"
+              class="session-complete-cta session-editorial-cta session-editorial-cta--primary"
+            >
+              Save
+            </button>
+          </div>
           <div class="session-complete-notes-toggle">
             <label class="session-complete-notes-checkbox-label" for="show-session-notes">
               <input
@@ -409,19 +450,6 @@
             <textarea id="session-summary-text" rows="14" readonly></textarea>
             <button type="button" id="copy-summary">Copy notes summary</button>
           </div>
-          <details class="coros-export-details">
-            <summary class="coros-export-summary">
-              <span class="coros-export-summary__text">Optional: structured export</span>
-              <span class="coros-export-summary__chevron" aria-hidden="true"></span>
-            </summary>
-            <p class="coros-export-hint">
-              For tools that expect key=value lines. Most people can ignore this.
-            </p>
-            <pre id="coros-manual-export" class="coros-manual-pre" tabindex="0"></pre>
-            <button type="button" id="copy-coros-block" class="coros-export-copy">
-              Copy structured block
-            </button>
-          </details>
         </section>
       </section>
 
@@ -437,6 +465,8 @@
         </div>
       </dialog>
     </main>
+
+    <div id="app-toast-region" class="app-toast-region" aria-live="polite" aria-atomic="true"></div>
 
     <script type="module" src="js/dot-field-init.js"></script>
     <script type="module" src="js/front-office.js"></script>

@@ -85,6 +85,55 @@ export function renderOptionTags(container, items, selectedId, opts) {
 }
 
 /**
+ * Horizontal segmented phase control (session check-in).
+ * @param {HTMLElement | null} container
+ * @param {string[]} keys
+ * @param {string} selectedKey
+ * @param {{ name?: string; idPrefix?: string }} opts
+ */
+export function renderPhaseSegmented(container, keys, selectedKey, opts = {}) {
+  const { name = "session-phase", idPrefix = "phase-select" } = opts;
+  if (!container) return;
+
+  container.innerHTML = "";
+  container.classList.add("phase-segmented");
+
+  const track = document.createElement("div");
+  track.className = "phase-segmented__track";
+
+  const ids = keys.map((k) => String(k));
+  const sid = selectedKey != null ? String(selectedKey) : "";
+  const chosen = ids.includes(sid) ? sid : ids[0] || "";
+
+  keys.forEach((key, index) => {
+    const id = String(key);
+    const rid = `${idPrefix}--${safeIdSegment(id)}`;
+    const wrap = document.createElement("div");
+    wrap.className = "phase-segment";
+
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = name;
+    input.value = id;
+    input.id = rid;
+    input.className = "phase-segment-input visually-hidden";
+    if (index === 0) input.required = true;
+    if (id === chosen) input.checked = true;
+
+    const label = document.createElement("label");
+    label.className = "phase-segment-label";
+    label.htmlFor = rid;
+    label.textContent = formatPhaseTagLabel(key);
+
+    wrap.appendChild(input);
+    wrap.appendChild(label);
+    track.appendChild(wrap);
+  });
+
+  container.appendChild(track);
+}
+
+/**
  * @param {HTMLSelectElement | null} container
  * @param {string[]} keys
  * @param {string} selectedKey

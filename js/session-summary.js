@@ -86,31 +86,3 @@ export function buildSessionSummaryText({
   return lines.join("\n");
 }
 
-/**
- * Machine-oriented lines for optional watch / import workflows.
- */
-export function buildCorosStructuredExport(
-  sessionDate,
-  disciplineId,
-  warmup,
-  main,
-  cooldown,
-  actualByBlockId
-) {
-  const rows = [];
-  rows.push(`session_date=${sessionDate}`);
-  rows.push(`discipline_id=${disciplineId}`);
-  rows.push("sport_profile=custom_training");
-  let i = 1;
-  const emit = (b) => {
-    const a = actualByBlockId[b.block_uid] || {};
-    rows.push(
-      `segment_${i}_exercise_id=${b.exercise_id}; name=${b.name}; planned_sets=${b.dose.sets ?? ""}; planned_reps=${b.dose.reps ?? ""}; planned_time_min=${b.dose.time_min ?? ""}; actual_reps=${a.actual_reps ?? ""}; actual_weight_kg=${a.actual_weight_kg ?? ""}; actual_time_min=${a.actual_time_min ?? ""}`
-    );
-    i += 1;
-  };
-  warmup.forEach(emit);
-  main.forEach(emit);
-  cooldown.forEach(emit);
-  return rows.join("\n");
-}

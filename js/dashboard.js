@@ -272,6 +272,10 @@ async function init() {
 const welcomeRunnerSvg = document.getElementById("dash-welcome-runner");
 if (welcomeRunnerSvg) mountHeroParticleRunner(welcomeRunnerSvg);
 
+document.getElementById("dash-start-session")?.addEventListener("click", () => {
+  sessionStorage.setItem("apex.session.autobegin", "1");
+});
+
 init().catch((err) => {
   $("dash-error").hidden = false;
   $("dash-error").textContent = err.message;

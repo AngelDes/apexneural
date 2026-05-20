@@ -15,7 +15,7 @@ import {
   listPivotAlternativesDifferentEquipment
 } from "./pivot.js";
 import { equipmentTagSignature } from "./constraints.js";
-import { buildSessionSummaryText, buildCorosStructuredExport } from "./session-summary.js";
+import { buildSessionSummaryText } from "./session-summary.js";
 import { downloadJson } from "./export-formats.js";
 import {
   buildHumanReadinessHeadlineHtml,
@@ -26,7 +26,12 @@ import {
   effortPinFraction,
   predictSetupDiscipline
 } from "./briefing.js";
-import { getTagGroupValue, renderPhaseTags, renderOptionTags, setTagGroupValue } from "./phase-tags.js";
+import {
+  getTagGroupValue,
+  renderPhaseSegmented,
+  renderOptionTags,
+  setTagGroupValue
+} from "./phase-tags.js";
 import {
   generateAIWorkout,
   aiExercisesToWorkoutBlocks
@@ -70,8 +75,99 @@ export function createSessionPartner($) {
     return labels[Number(n)] || "Medium";
   }
 
+  function syncReadinessTelemetry() {
+    const n = getSubjective();
+    const pct = ((n - 1) / 4) * 100;
+    const fill = $("subjective-range-fill");
+    const needle = $("subjective-range-needle");
+    const input = $("subjective-range");
+    if (fill) fill.style.width = `${pct}%`;
+    if (needle) needle.style.left = `${pct}%`;
+    if (input) input.style.setProperty("--readiness-pct", `${pct}%`);
+  }
+
   function syncSubjectiveOutput() {
     $("subjective-out").textContent = subjectiveWord(getSubjective());
+    syncReadinessTelemetry();
+    syncCheckinSummaryIfVisible();
+  }
+
+  function formatCheckinSummaryText() {
+    const ready = subjectiveWord(getSubjective()).toUpperCase();
+    const setup = getSetup()?.label?.toUpperCase() ?? "—";
+    const focus = getDiscipline()?.label?.toUpperCase() ?? "—";
+    return `READY: ${ready}  ·  SETUP: ${setup}  ·  FOCUS: ${focus}`;
+  }
+
+  function updateCheckinSummaryText() {
+    const textEl = $("session-checkin-summary-text");
+    if (textEl) textEl.textContent = formatCheckinSummaryText();
+  }
+
+  function syncCheckinSummaryIfVisible() {
+    const bar = $("session-checkin-summary");
+    if (bar?.classList.contains("session-checkin-summary--visible")) {
+      updateCheckinSummaryText();
+    }
+  }
+
+  function showCheckinSummaryBar() {
+    const bar = $("session-checkin-summary");
+    if (!bar) return;
+    updateCheckinSummaryText();
+    bar.hidden = false;
+    document.body.classList.add("session-has-checkin-summary");
+    requestAnimationFrame(() => {
+      bar.classList.add("session-checkin-summary--visible");
+    });
+    $("session-checkin-summary-edit")?.setAttribute("aria-expanded", "false");
+  }
+
+  function hideCheckinSummaryBar(instant = false) {
+    const bar = $("session-checkin-summary");
+    if (!bar || bar.hidden) return;
+    bar.classList.remove("session-checkin-summary--visible");
+    document.body.classList.remove("session-has-checkin-summary");
+    if (instant) {
+      bar.hidden = true;
+      return;
+    }
+    const onEnd = (ev) => {
+      if (ev.propertyName !== "opacity") return;
+      bar.removeEventListener("transitionend", onEnd);
+      bar.hidden = true;
+    };
+    bar.addEventListener("transitionend", onEnd);
+    window.setTimeout(() => {
+      if (!bar.classList.contains("session-checkin-summary--visible")) {
+        bar.hidden = true;
+      }
+    }, 320);
+  }
+
+  function collapseCheckinPanel() {
+    const panel = $("session-checkin-panel");
+    if (!panel || panel.classList.contains("session-checkin-panel--hidden")) {
+      showCheckinSummaryBar();
+      return;
+    }
+    const details = $("advanced-stats");
+    if (details) details.open = false;
+    panel.classList.add("session-checkin-panel--hidden");
+    panel.setAttribute("aria-hidden", "true");
+    showCheckinSummaryBar();
+  }
+
+  function expandCheckinPanel() {
+    const panel = $("session-checkin-panel");
+    if (!panel) return;
+    hideCheckinSummaryBar(true);
+    panel.classList.remove("session-checkin-panel--hidden");
+    panel.removeAttribute("aria-hidden");
+    const details = $("advanced-stats");
+    if (details) details.open = true;
+    $("session-checkin-summary-edit")?.setAttribute("aria-expanded", "true");
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function computeEngineMetrics() {
@@ -88,7 +184,6 @@ export function createSessionPartner($) {
     const periodFactor =
       state.knowledge.periodization.periodization_factors[periodKey] ?? 1;
     const baseVol =
-      Number($("base-volume").value) ||
       state.athlete.base_macro_weekly_volume ||
       state.knowledge.periodization.default_macro_weekly_volume;
     const targetLoad = computeTargetLoad({
@@ -603,10 +698,15 @@ export function createSessionPartner($) {
     );
 
     const phaseKeys = Object.keys(k.periodization.periodization_factors);
-    renderPhaseTags($("phase-select"), phaseKeys, state.athlete.current_phase || "accumulation", {
-      name: "session-phase",
-      idPrefix: "phase-select"
-    });
+    renderPhaseSegmented(
+      $("phase-select"),
+      phaseKeys,
+      state.athlete.current_phase || "accumulation",
+      {
+        name: "session-phase",
+        idPrefix: "phase-select"
+      }
+    );
 
     applyWeeklyPrediction();
   }
@@ -927,13 +1027,12 @@ export function createSessionPartner($) {
     if (showNotes) showNotes.checked = false;
     if (notesPanel) notesPanel.hidden = true;
     $("session-summary-text").value = "";
-    const corosEl = $("coros-manual-export");
-    if (corosEl) corosEl.textContent = "";
     $("complete-section").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function buildSessionFromCheckIn() {
     clearSessionPauseChrome();
+    collapseCheckinPanel();
     state.metrics = computeEngineMetrics();
     const discipline = getDiscipline();
     const setup = getSetup();
@@ -994,7 +1093,30 @@ export function createSessionPartner($) {
     $("briefing-area")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function onFinishSession() {
+  let toastHideTimer = 0;
+
+  function showSessionToast(message) {
+    const region = $("app-toast-region");
+    if (!region) return;
+
+    const toast = document.createElement("div");
+    toast.className = "app-toast";
+    toast.setAttribute("role", "status");
+    toast.textContent = message;
+    region.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.classList.add("app-toast--visible");
+    });
+
+    window.clearTimeout(toastHideTimer);
+    toastHideTimer = window.setTimeout(() => {
+      toast.classList.remove("app-toast--visible");
+      window.setTimeout(() => toast.remove(), 280);
+    }, 3200);
+  }
+
+  function buildSessionFinishData() {
     gatherActuals();
     const setup = getSetup();
     const discipline = getDiscipline();
@@ -1013,18 +1135,6 @@ export function createSessionPartner($) {
       cooldown: state.workout.cooldown,
       actualByBlockId: state.actualByBlockId
     });
-    $("session-summary-text").value = summary;
-
-    const corosBlock = buildCorosStructuredExport(
-      state.metrics.anchor,
-      discipline.id,
-      state.workout.warmup,
-      state.workout.main,
-      state.workout.cooldown,
-      state.actualByBlockId
-    );
-    const corosPre = $("coros-manual-export");
-    if (corosPre) corosPre.textContent = corosBlock;
 
     const historyEntry = {
       date: state.metrics.anchor,
@@ -1051,7 +1161,11 @@ export function createSessionPartner($) {
       history_entry: historyEntry
     };
 
-    loadAppData().then(({ athlete: a, knowledge: k }) => {
+    return { summary, historyEntry, payload };
+  }
+
+  function persistSessionHistory(historyEntry) {
+    return loadAppData().then(({ athlete: a, knowledge: k }) => {
       a.history = a.history || [];
       const simple = {
         date: historyEntry.date,
@@ -1062,30 +1176,44 @@ export function createSessionPartner($) {
       if (idx >= 0) a.history[idx] = { ...a.history[idx], ...simple };
       else a.history.push(simple);
       a.history.sort((x, y) => x.date.localeCompare(y.date));
-      saveAppData({ athlete: a, knowledge: k });
+      return saveAppData({ athlete: a, knowledge: k });
     });
-
-    $("ritual-status").innerHTML =
-      "<mark>Session logged</mark> — summary copied; history saved in this browser; JSON also downloaded.";
-    const ta = $("session-summary-text");
-    const notesPanel = $("session-notes-panel");
-    if (notesPanel && !notesPanel.hidden) {
-      ta.focus();
-      ta.select();
-    }
-    navigator.clipboard.writeText(ta.value).catch(() => {});
-    try {
-      downloadJson(`history-snippet-${state.metrics.anchor}.json`, payload);
-    } catch {
-      /* ignore */
-    }
-    $("complete-section").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function onCopyCorosBlock() {
-    const pre = $("coros-manual-export");
-    if (!pre || !pre.textContent.trim()) return;
-    navigator.clipboard.writeText(pre.textContent).catch(() => {});
+  function onFinishSession() {
+    if (!state.workout) {
+      showSessionToast("No active workout to save.");
+      return;
+    }
+
+    const { summary, historyEntry } = buildSessionFinishData();
+    $("session-summary-text").value = summary;
+
+    persistSessionHistory(historyEntry)
+      .then(() => {
+        showSessionToast("Session saved to your history.");
+        $("ritual-status").textContent = "";
+      })
+      .catch((err) => {
+        showSessionToast(err?.message || "Could not save session.");
+      });
+
+    navigator.clipboard.writeText(summary).catch(() => {});
+  }
+
+  function onDownloadSessionJson() {
+    if (!state.workout) {
+      showSessionToast("No active workout to export.");
+      return;
+    }
+
+    const { payload } = buildSessionFinishData();
+    try {
+      downloadJson(`history-snippet-${state.metrics.anchor}.json`, payload);
+      showSessionToast("JSON download started.");
+    } catch {
+      showSessionToast("Could not download JSON.");
+    }
   }
 
   function onCopySummary() {
@@ -1099,7 +1227,6 @@ export function createSessionPartner($) {
       "coros-fatigue",
       "anchor-date",
       "goal-date",
-      "base-volume",
       "phase-select",
       "setup-select",
       "discipline-select"
@@ -1110,6 +1237,7 @@ export function createSessionPartner($) {
       el.addEventListener("change", () => {
         if (id === "anchor-date") applyWeeklyPrediction();
         updateMorningAndGhost();
+        syncCheckinSummaryIfVisible();
       });
     });
   }
@@ -1188,7 +1316,6 @@ export function createSessionPartner($) {
       state.athlete.subjective_readiness_1_to_5 ?? 4
     );
     syncSubjectiveOutput();
-    $("base-volume").value = String(state.athlete.base_macro_weekly_volume);
     populateSelects();
     updateMorningAndGhost();
 
@@ -1198,16 +1325,17 @@ export function createSessionPartner($) {
     });
 
     $("session-start").addEventListener("click", onSessionPrimaryClick);
+    $("session-checkin-summary-edit")?.addEventListener("click", expandCheckinPanel);
+    $("checkin-form")?.addEventListener("change", syncCheckinSummaryIfVisible);
     $("checkin-form").addEventListener("submit", (ev) => {
       ev.preventDefault();
     });
     $("workout-card").addEventListener("click", onWorkoutCardClick);
     $("finish-session").addEventListener("click", onFinishSession);
+    $("download-session-json")?.addEventListener("click", onDownloadSessionJson);
     const showNotes = $("show-session-notes");
     if (showNotes) showNotes.addEventListener("change", syncSessionNotesPanel);
     $("copy-summary").addEventListener("click", onCopySummary);
-    const copyCoros = $("copy-coros-block");
-    if (copyCoros) copyCoros.addEventListener("click", onCopyCorosBlock);
     wirePlanningInputSync();
     $("swap-dialog-close").addEventListener("click", () => $("swap-dialog").close());
     $("ai-workout-generate")?.addEventListener("click", onAIWorkoutGenerate);
@@ -1218,6 +1346,11 @@ export function createSessionPartner($) {
       }
     });
     wireCopilotParallax();
+
+    if (sessionStorage.getItem("apex.session.autobegin") === "1") {
+      sessionStorage.removeItem("apex.session.autobegin");
+      buildSessionFromCheckIn();
+    }
   }
 
   return { init };
