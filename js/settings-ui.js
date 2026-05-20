@@ -309,8 +309,12 @@ function appendExTagCell(td, value) {
   td.appendChild(tag);
 }
 
-const EX_ICON_EDIT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>`;
-const EX_ICON_DELETE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7h10Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function settingsPhIcon(name) {
+  return `<i class="ph-thin ph-${name} settings-ph-icon" aria-hidden="true"></i>`;
+}
+
+const EX_ICON_EDIT = settingsPhIcon("pencil-simple");
+const EX_ICON_DELETE = settingsPhIcon("trash");
 
 function appendExNameCell(td, ex) {
   const stack = document.createElement("div");

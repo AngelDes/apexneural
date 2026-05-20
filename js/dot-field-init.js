@@ -16,8 +16,8 @@ if (el) {
     glowRadius: 160,
     sparkle: false,
     waveAmplitude: 0,
-    gradientFrom: cssVar("--dot-field-gradient-from", "rgba(255, 77, 0, 0.14)"),
-    gradientTo: cssVar("--dot-field-gradient-to", "rgba(114, 114, 114, 0.1)"),
-    glowColor: cssVar("--dot-field-glow", "rgba(38, 38, 38, 0.18)"),
+    gradientFrom: cssVar("--dot-field-gradient-from", "rgba(255, 77, 0, 0.22)"),
+    gradientTo: cssVar("--dot-field-gradient-to", "rgba(114, 114, 114, 0.15)"),
+    glowColor: cssVar("--dot-field-glow", "rgba(38, 38, 38, 0.22)"),
   });
 }

@@ -121,9 +121,9 @@
   --space-2xl: var(--spacing-32);
 
   /* DotField background — Fire Orange + slate gray (tweak in one place) */
-  --dot-field-gradient-from: rgba(255, 77, 0, 0.14);
-  --dot-field-gradient-to: rgba(114, 114, 114, 0.09);
-  --dot-field-glow: rgba(38, 38, 38, 0.16);
+  --dot-field-gradient-from: rgba(255, 77, 0, 0.22);
+  --dot-field-gradient-to: rgba(114, 114, 114, 0.15);
+  --dot-field-glow: rgba(38, 38, 38, 0.22);
 }
 
 *,
@@ -2125,7 +2125,16 @@ main#app-main.session-main {
 }
 
 .dashboard-card-visual-icon {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1;
   color: var(--color-fire-orange);
+}
+
+.settings-ph-icon {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1;
 }
 
 .dashboard-hero-welcome,
@@ -3685,16 +3694,16 @@ button.dashboard-cta.session-start-cta:not(.session-start-anim):active {
   border-color: var(--color-fire-orange);
 }
 
-.page-settings .settings-toolbar-btn--utility {
-  color: #44403c;
-  background: #f5f5f4;
-  border-color: #e7e5e4;
+.page-settings .settings-toolbar-btn--utility.settings-toolbar-btn--outline {
+  color: var(--color-fire-orange);
+  background: transparent;
+  border-color: var(--color-fire-orange);
 }
 
-.page-settings .settings-toolbar-btn--utility:hover {
-  color: #292524;
-  background: #ececec;
-  border-color: #d6d3d1;
+.page-settings .settings-toolbar-btn--utility.settings-toolbar-btn--outline:hover {
+  color: var(--color-fire-orange);
+  background: var(--tint-fire-12);
+  border-color: var(--color-fire-orange);
 }
 
 .page-settings .settings-toolbar-reset {
@@ -3729,6 +3738,11 @@ button.dashboard-cta.session-start-cta:not(.session-start-anim):active {
   user-select: none;
 }
 
+.page-settings .settings-toolbar-import.cta-border-glow {
+  overflow: hidden;
+  isolation: isolate;
+}
+
 .page-settings .settings-toolbar-import__label {
   font-family: inherit;
   font-size: inherit;
@@ -3740,14 +3754,14 @@ button.dashboard-cta.session-start-cta:not(.session-start-anim):active {
 
 .page-settings .settings-toolbar-import__input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .settings-section {
@@ -4485,7 +4499,8 @@ button.dashboard-cta.session-start-cta:not(.session-start-anim):active {
     background-color 0.15s ease;
 }
 
-.page-settings .settings-ledger-row-del svg {
+.page-settings .settings-ledger-row-del svg,
+.page-settings .settings-ledger-row-del .settings-ph-icon {
   display: block;
   flex-shrink: 0;
 }
@@ -4657,22 +4672,23 @@ button.dashboard-cta.session-start-cta:not(.session-start-anim):active {
 
 .page-session button.session-editorial-cta--secondary,
 .page-session #ai-workout-generate.session-editorial-cta {
-  color: #292524;
-  background: #f5f5f4;
-  border: 1px solid #e7e5e4;
+  color: var(--color-fire-orange);
+  background: transparent;
+  border: 1px solid var(--color-fire-orange);
 }
 
 .page-session button.session-editorial-cta--secondary:hover:not(:disabled),
 .page-session #ai-workout-generate.session-editorial-cta:hover:not(:disabled) {
   filter: none;
-  color: #292524;
-  background: #ececec;
-  border-color: #d6d3d1;
+  color: var(--color-fire-orange);
+  background: var(--tint-fire-12);
+  border-color: var(--color-fire-orange);
 }
 
 .page-session button.session-editorial-cta--secondary:active:not(:disabled),
 .page-session #ai-workout-generate.session-editorial-cta:active:not(:disabled) {
-  background: #e7e5e4;
+  background: var(--tint-fire-18);
+  border-color: var(--color-fire-orange);
 }
 
 .page-session button.session-editorial-cta:focus-visible {
@@ -4686,8 +4702,146 @@ button.dashboard-cta.session-start-cta:not(.session-start-anim):active {
 }
 
 .page-session button.session-editorial-cta--secondary .ai-workout-panel__spinner {
-  border-color: color-mix(in srgb, #292524 22%, transparent);
-  border-top-color: #292524;
+  border-color: color-mix(in srgb, var(--color-fire-orange) 28%, transparent);
+  border-top-color: var(--color-fire-orange);
+}
+
+/* Outline CTA — traveling border light (shared) */
+.cta-border-glow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cta-border-glow .cta-border-glow__content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+}
+
+.cta-border-glow .cta-border-glow__line {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  opacity: 1;
+}
+
+.cta-border-glow .cta-border-glow__line:nth-child(1) {
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-fire-orange));
+  animation: cta-glow-edge-h 1.35s linear infinite;
+}
+
+.cta-border-glow .cta-border-glow__line:nth-child(2) {
+  top: -100%;
+  right: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, var(--color-fire-orange));
+  animation: cta-glow-edge-v 1.35s linear infinite;
+  animation-delay: 0.34s;
+}
+
+.cta-border-glow .cta-border-glow__line:nth-child(3) {
+  bottom: 0;
+  right: -100%;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(270deg, transparent, var(--color-fire-orange));
+  animation: cta-glow-edge-h-rev 1.35s linear infinite;
+  animation-delay: 0.68s;
+}
+
+.cta-border-glow .cta-border-glow__line:nth-child(4) {
+  bottom: -100%;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(0deg, transparent, var(--color-fire-orange));
+  animation: cta-glow-edge-v-rev 1.35s linear infinite;
+  animation-delay: 1.02s;
+}
+
+.cta-border-glow--hover-only .cta-border-glow__line {
+  opacity: 0;
+  animation-play-state: paused;
+}
+
+.cta-border-glow--hover-only:hover .cta-border-glow__line {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes cta-glow-edge-h {
+  0% {
+    left: -100%;
+  }
+  50%,
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes cta-glow-edge-v {
+  0% {
+    top: -100%;
+  }
+  50%,
+  100% {
+    top: 100%;
+  }
+}
+
+@keyframes cta-glow-edge-h-rev {
+  0% {
+    right: -100%;
+  }
+  50%,
+  100% {
+    right: 100%;
+  }
+}
+
+@keyframes cta-glow-edge-v-rev {
+  0% {
+    bottom: -100%;
+  }
+  50%,
+  100% {
+    bottom: 100%;
+  }
+}
+
+.cta-border-glow:hover:not(:disabled) {
+  box-shadow:
+    0 0 6px rgba(255, 77, 0, 0.22),
+    0 0 14px rgba(255, 77, 0, 0.12);
+}
+
+.page-session button.cta-border-glow:disabled .cta-border-glow__line {
+  animation-play-state: paused;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-border-glow .cta-border-glow__line {
+    animation: none;
+    opacity: 0;
+  }
+
+  .cta-border-glow--hover-only:hover .cta-border-glow__line {
+    opacity: 0;
+  }
+
+  .cta-border-glow:hover:not(:disabled) {
+    box-shadow: none;
+  }
 }
 
 /* —— AI Workout Builder (session page) —— */
