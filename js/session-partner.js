@@ -371,103 +371,9 @@ export function createSessionPartner($) {
     });
   }
 
-  let workoutProgressStickyObserver = null;
-  let workoutProgressStickyReflow = null;
-
-  function getNavbarHeight() {
-    return document.querySelector(".app-navbar")?.offsetHeight ?? 56;
-  }
-
-  function teardownWorkoutProgressSticky() {
-    workoutProgressStickyObserver?.disconnect();
-    workoutProgressStickyObserver = null;
-    if (workoutProgressStickyReflow) {
-      window.removeEventListener("resize", workoutProgressStickyReflow);
-      window.removeEventListener("scroll", workoutProgressStickyReflow);
-      workoutProgressStickyReflow = null;
-    }
-    const progress = $("session-workout-progress");
-    if (progress) {
-      progress.classList.remove("session-workout-progress--pinned");
-      progress.style.left = "";
-      progress.style.width = "";
-    }
-    const spacer = $("session-workout-progress-spacer");
-    if (spacer) {
-      spacer.hidden = true;
-      spacer.style.height = "";
-    }
-  }
-
-  function applyWorkoutProgressPinnedMetrics() {
-    const progress = $("session-workout-progress");
-    const panel = $("active-session");
-    if (!progress || !panel) return;
-    const rect = panel.getBoundingClientRect();
-    progress.style.left = `${rect.left}px`;
-    progress.style.width = `${Math.max(rect.width, 0)}px`;
-  }
-
-  function setWorkoutProgressPinned(pinned) {
-    const progress = $("session-workout-progress");
-    if (!progress) return;
-    let spacer = $("session-workout-progress-spacer");
-    if (!spacer) {
-      spacer = document.createElement("div");
-      spacer.id = "session-workout-progress-spacer";
-      spacer.className = "session-workout-progress-spacer";
-      spacer.hidden = true;
-      progress.insertAdjacentElement("afterend", spacer);
-    }
-    progress.classList.toggle("session-workout-progress--pinned", pinned);
-    spacer.hidden = !pinned;
-    if (pinned) {
-      spacer.style.height = `${progress.offsetHeight}px`;
-      applyWorkoutProgressPinnedMetrics();
-    } else {
-      progress.style.left = "";
-      progress.style.width = "";
-      spacer.style.height = "";
-    }
-  }
-
-  function initWorkoutProgressSticky() {
-    teardownWorkoutProgressSticky();
-    const progress = $("session-workout-progress");
-    const anchor = $("session-workout-progress-anchor");
-    const panel = $("active-session");
-    if (!progress || progress.hidden || !anchor || !panel || panel.hidden) return;
-
-    const onReflow = () => {
-      if (progress.classList.contains("session-workout-progress--pinned")) {
-        applyWorkoutProgressPinnedMetrics();
-      }
-    };
-    workoutProgressStickyReflow = onReflow;
-    window.addEventListener("resize", onReflow, { passive: true });
-    window.addEventListener("scroll", onReflow, { passive: true });
-
-    workoutProgressStickyObserver = new IntersectionObserver(
-      ([entry]) => {
-        setWorkoutProgressPinned(!entry.isIntersecting);
-      },
-      {
-        root: null,
-        rootMargin: `-${getNavbarHeight()}px 0px 0px 0px`,
-        threshold: 0
-      }
-    );
-    workoutProgressStickyObserver.observe(anchor);
-  }
-
   function setWorkoutProgressVisible(show) {
     const el = $("session-workout-progress");
     if (el) el.hidden = !show;
-    if (show) {
-      requestAnimationFrame(() => initWorkoutProgressSticky());
-    } else {
-      teardownWorkoutProgressSticky();
-    }
   }
 
   function updateWorkoutProgress() {
@@ -1215,6 +1121,62 @@ export function createSessionPartner($) {
     panel.hidden = !cb.checked;
   }
 
+  /** Subtle copilot drift while the workout column scrolls (desktop, live session only). */
+  function wireCopilotParallax() {
+    const copilot = $("ai-workout-generator");
+    const workout = $("active-session");
+    if (!copilot || !workout) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let ticking = false;
+
+    function clearParallax() {
+      copilot.style.removeProperty("--copilot-parallax-y");
+      copilot.style.removeProperty("--copilot-parallax-opacity");
+    }
+
+    function updateParallax() {
+      ticking = false;
+      if (
+        reducedMotion.matches ||
+        workout.hidden ||
+        window.innerWidth < 1024
+      ) {
+        clearParallax();
+        return;
+      }
+
+      const workoutTop = workout.getBoundingClientRect().top;
+      const viewportMid = window.innerHeight * 0.42;
+      const range = Math.max(window.innerHeight * 0.55, 1);
+      const progress = Math.min(1, Math.max(0, (viewportMid - workoutTop) / range));
+      const driftPx = progress * -28;
+      const opacity = 1 - progress * 0.12;
+
+      copilot.style.setProperty("--copilot-parallax-y", `${driftPx}px`);
+      copilot.style.setProperty(
+        "--copilot-parallax-opacity",
+        opacity.toFixed(3)
+      );
+    }
+
+    function scheduleParallax() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateParallax);
+      }
+    }
+
+    window.addEventListener("scroll", scheduleParallax, { passive: true });
+    window.addEventListener("resize", scheduleParallax, { passive: true });
+    reducedMotion.addEventListener("change", scheduleParallax);
+    new MutationObserver(scheduleParallax).observe(workout, {
+      attributes: true,
+      attributeFilter: ["hidden"]
+    });
+    scheduleParallax();
+  }
+
   async function init() {
     const { athlete, knowledge } = await loadAppData();
     state.knowledge = knowledge;
@@ -1255,6 +1217,7 @@ export function createSessionPartner($) {
         onAIWorkoutGenerate();
       }
     });
+    wireCopilotParallax();
   }
 
   return { init };

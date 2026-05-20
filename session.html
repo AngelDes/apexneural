@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Training — session</title>
+    <title>Apex Neural — session</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,35 +14,35 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/primeicons/primeicons.css"
     />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/thin/style.css"
+    />
     <link rel="stylesheet" href="css/app.css" />
   </head>
   <body class="page-session">
     <div id="dot-field-bg" class="dot-field-bg" aria-hidden="true"></div>
     <header role="banner" class="app-navbar">
       <div class="app-navbar-inner">
-        <a class="app-navbar-brand" href="index.html" aria-label="Training home">
+        <a class="app-navbar-brand" href="index.html" aria-label="Apex Neural home">
           <span class="app-navbar-mark" aria-hidden="true">
             <svg
               class="app-navbar-mark-icon"
-              width="22"
-              height="22"
               viewBox="0 0 24 24"
               fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
               xmlns="http://www.w3.org/2000/svg"
               focusable="false"
             >
-              <path
-                d="M12 2.2c.8 2.1 2.6 3.8 2.6 6.4 0 1.4-.5 2.7-1.4 3.7.3-1.9-.4-3.8-2-5.1-1.7 1.4-2.6 3.8-1.1 6.2-1.8-.7-3.1-2.4-3.1-4.5 0-2.5 2.1-4.5 5-6.7Z"
-                fill="currentColor"
-              />
-              <path
-                d="M12 11.2c1.2 1.1 2 2.6 2 4.3 0 3.3-2.7 5.5-5.5 5.5S3 18.8 3 15.5c0-2.1 1.2-3.9 3-4.8-.2.5-.3 1-.3 1.5 0 2.5 2 4.3 4.3 4.3 2.6 0 4.5-2.1 4.5-4.8 0-.9-.2-1.7-.5-2.5Z"
-                fill="currentColor"
-                opacity="0.88"
-              />
+              <path d="M4 17L12 6L20 17" />
+              <path d="M8 17L12 11L16 17" />
             </svg>
           </span>
-          <span class="app-navbar-wordmark">training</span>
+          <span class="app-navbar-wordmark">Apex Neural</span>
         </a>
         <time class="app-navbar-date" id="app-navbar-date" datetime=""></time>
         <a
@@ -95,6 +95,53 @@
       </div>
 
       <div class="session-plan-stack">
+      <section
+        id="ai-workout-generator"
+        class="ai-workout-panel session-plan-copilot"
+        aria-labelledby="ai-workout-heading"
+      >
+        <header class="ai-workout-panel__head session-surface-card__header">
+          <div class="ai-workout-panel__copy">
+            <div class="dashboard-card-visual" aria-hidden="true">
+              <span class="pi pi-sparkles dashboard-card-visual-icon" aria-hidden="true"></span>
+            </div>
+            <h2 id="ai-workout-heading" class="ai-workout-panel__title">
+              AI Workout Builder
+            </h2>
+            <p class="ai-workout-panel__subtitle">
+              Describe what you want — refine anytime with a follow-up prompt.
+            </p>
+          </div>
+        </header>
+        <p id="ai-workout-status" class="ai-workout-panel__status" role="status" aria-live="polite"></p>
+        <div class="ai-workout-panel__composer session-surface-card__footer">
+          <label class="ai-workout-panel__field" for="ai-workout-prompt">
+            <span class="visually-hidden">Workout description</span>
+            <textarea
+              id="ai-workout-prompt"
+              class="ai-workout-panel__textarea"
+              name="ai-workout-prompt"
+              rows="2"
+              placeholder="e.g., 45-minute full body strength workout with dumbbells"
+            ></textarea>
+          </label>
+          <div class="ai-workout-panel__actions">
+            <button
+              type="button"
+              id="ai-workout-generate"
+              class="ai-workout-panel__submit session-editorial-cta session-editorial-cta--secondary"
+            >
+              <span
+                id="ai-workout-generate-spinner"
+                class="ai-workout-panel__spinner"
+                hidden
+                aria-hidden="true"
+              ></span>
+              <span id="ai-workout-generate-label">Generate Workout with AI</span>
+            </button>
+          </div>
+        </div>
+      </section>
       <section id="briefing-area" class="session-briefing-card" aria-labelledby="briefing-h">
         <div class="session-briefing-head session-surface-card__header">
           <div class="dashboard-card-visual" aria-hidden="true">
@@ -263,19 +310,14 @@
 
       <section id="active-session" class="session-workout-panel" hidden>
         <p id="ritual-status" role="status" aria-live="assertive"></p>
-        <h1 id="session-goal-headline">Session goal</h1>
-
-        <div
-          id="session-workout-progress-anchor"
-          class="session-workout-progress-anchor"
-          aria-hidden="true"
-        ></div>
-        <div
-          id="session-workout-progress"
-          class="session-workout-progress session-workout-progress-sticky"
-          hidden
-          aria-label="Exercise completion"
-        >
+        <div class="session-workout-sticky-header">
+          <h1 id="session-goal-headline">Session goal</h1>
+          <div
+            id="session-workout-progress"
+            class="session-workout-progress"
+            hidden
+            aria-label="Exercise completion"
+          >
           <div class="session-workout-progress-row">
             <div
               id="session-workout-progress-bar"
@@ -292,6 +334,7 @@
             </div>
             <span id="session-workout-progress-label" class="session-workout-progress-label">0 / 0</span>
           </div>
+        </div>
         </div>
 
         <article id="workout-card" hidden aria-labelledby="workout-heading">
@@ -377,53 +420,6 @@
       </section>
 
 
-      <section
-        id="ai-workout-generator"
-        class="ai-workout-panel session-plan-copilot"
-        aria-labelledby="ai-workout-heading"
-      >
-        <header class="ai-workout-panel__head session-surface-card__header">
-          <div class="ai-workout-panel__copy">
-            <div class="dashboard-card-visual" aria-hidden="true">
-              <span class="pi pi-sparkles dashboard-card-visual-icon" aria-hidden="true"></span>
-            </div>
-            <h2 id="ai-workout-heading" class="ai-workout-panel__title">
-              AI Workout Builder
-            </h2>
-            <p class="ai-workout-panel__subtitle">
-              Describe what you want — refine anytime with a follow-up prompt.
-            </p>
-          </div>
-        </header>
-        <p id="ai-workout-status" class="ai-workout-panel__status" role="status" aria-live="polite"></p>
-        <div class="ai-workout-panel__composer session-surface-card__footer">
-          <label class="ai-workout-panel__field" for="ai-workout-prompt">
-            <span class="visually-hidden">Workout description</span>
-            <textarea
-              id="ai-workout-prompt"
-              class="ai-workout-panel__textarea"
-              name="ai-workout-prompt"
-              rows="2"
-              placeholder="e.g., 45-minute full body strength workout with dumbbells"
-            ></textarea>
-          </label>
-          <div class="ai-workout-panel__actions">
-            <button
-              type="button"
-              id="ai-workout-generate"
-              class="ai-workout-panel__submit session-editorial-cta session-editorial-cta--secondary"
-            >
-              <span
-                id="ai-workout-generate-spinner"
-                class="ai-workout-panel__spinner"
-                hidden
-                aria-hidden="true"
-              ></span>
-              <span id="ai-workout-generate-label">Generate Workout with AI</span>
-            </button>
-          </div>
-        </div>
-      </section>
       </div>
 
       <dialog id="swap-dialog" aria-labelledby="swap-dialog-title">

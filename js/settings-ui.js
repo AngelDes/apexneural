@@ -18,10 +18,6 @@ function parseComma(s) {
     .filter(Boolean);
 }
 
-function setStatus(msg) {
-  $("settings-status").textContent = msg;
-}
-
 function fillSelect(sel, options, value) {
   sel.innerHTML = "";
   options.forEach((o) => {
@@ -165,9 +161,10 @@ function renderRhythm() {
     const td5 = document.createElement("td");
     const del = document.createElement("button");
     del.type = "button";
-    del.className = "row-del";
+    del.className = "settings-row-del";
     del.textContent = "Remove";
     del.addEventListener("click", () => tr.remove());
+    td5.className = "settings-form-table__cell--actions";
     td5.appendChild(del);
     tr.append(td1, td2, td3, td4, td5);
     tb.appendChild(tr);
@@ -179,33 +176,37 @@ function renderHistory() {
   tb.innerHTML = "";
   (bundle.athlete.history || []).forEach((row) => {
     const tr = document.createElement("tr");
+    tr.className = "settings-ledger-table__row";
+
     const td1 = document.createElement("td");
+    td1.className = "settings-ledger-table__cell";
     const d = document.createElement("input");
     d.type = "date";
     d.className = "h-date";
     d.value = row.date || "";
     td1.appendChild(d);
+
     const td2 = document.createElement("td");
+    td2.className = "settings-ledger-table__cell";
     const l = document.createElement("input");
     l.type = "number";
     l.className = "h-load";
     l.min = "0";
     l.value = String(row.daily_load ?? 0);
     td2.appendChild(l);
+
     const td3 = document.createElement("td");
+    td3.className = "settings-ledger-table__cell";
     const n = document.createElement("input");
     n.type = "text";
     n.className = "h-notes";
     n.value =
       typeof row.notes === "string" ? row.notes : row.notes ? String(row.notes) : "";
     td3.appendChild(n);
+
     const td4 = document.createElement("td");
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "row-del";
-    del.textContent = "Remove";
-    del.addEventListener("click", () => tr.remove());
-    td4.appendChild(del);
+    appendLedgerDeleteCell(td4, "Remove history row", () => tr.remove());
+
     tr.append(td1, td2, td3, td4);
     tb.appendChild(tr);
   });
@@ -237,9 +238,10 @@ function renderSetups() {
     const td4 = document.createElement("td");
     const del = document.createElement("button");
     del.type = "button";
-    del.className = "row-del";
+    del.className = "settings-row-del";
     del.textContent = "Remove";
     del.addEventListener("click", () => tr.remove());
+    td4.className = "settings-form-table__cell--actions";
     td4.appendChild(del);
     tr.append(td1, td2, td3, td4);
     tb.appendChild(tr);
@@ -251,25 +253,27 @@ function renderTags() {
   tb.innerHTML = "";
   (bundle.knowledge.equipment_tags || []).forEach((t) => {
     const tr = document.createElement("tr");
+    tr.className = "settings-ledger-table__row";
+
     const td1 = document.createElement("td");
+    td1.className = "settings-ledger-table__cell";
     const id = document.createElement("input");
     id.type = "text";
     id.className = "t-id";
     id.value = t.id || "";
     td1.appendChild(id);
+
     const td2 = document.createElement("td");
+    td2.className = "settings-ledger-table__cell";
     const lab = document.createElement("input");
     lab.type = "text";
     lab.className = "t-label";
     lab.value = t.label || "";
     td2.appendChild(lab);
+
     const td3 = document.createElement("td");
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "row-del";
-    del.textContent = "Remove";
-    del.addEventListener("click", () => tr.remove());
-    td3.appendChild(del);
+    appendLedgerDeleteCell(td3, `Remove tag ${t.label || t.id || ""}`, () => tr.remove());
+
     tr.append(td1, td2, td3);
     tb.appendChild(tr);
   });
@@ -287,95 +291,271 @@ function formatExerciseDosePanel(dose) {
   return parts.length ? parts.join(" · ") : "—";
 }
 
+function formatTechLabel(value) {
+  if (value == null || value === "") return "";
+  return String(value).replace(/_/g, " ").trim().toUpperCase();
+}
+
+function appendExTagCell(td, value) {
+  const label = formatTechLabel(value);
+  if (!label) {
+    td.textContent = "—";
+    td.classList.add("settings-ledger-table__empty");
+    return;
+  }
+  const tag = document.createElement("span");
+  tag.className = "settings-ex-tag";
+  tag.textContent = label;
+  td.appendChild(tag);
+}
+
+const EX_ICON_EDIT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>`;
+const EX_ICON_DELETE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7h10Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function appendExNameCell(td, ex) {
+  const stack = document.createElement("div");
+  stack.className = "settings-ex-name-stack";
+  const name = document.createElement("span");
+  name.className = "settings-ex-name";
+  name.textContent = ex.name || "—";
+  stack.appendChild(name);
+  if (ex.id) {
+    const id = document.createElement("span");
+    id.className = "settings-ex-id-sub";
+    id.textContent = ex.id;
+    stack.appendChild(id);
+  }
+  td.appendChild(stack);
+}
+
+function maxExerciseLoadScale(library) {
+  const loads = (library || [])
+    .map((ex) => Number(ex.estimated_load_units))
+    .filter((n) => !Number.isNaN(n) && n >= 0);
+  return Math.max(12, ...loads, 0);
+}
+
+function appendExLoadGauge(td, load, scale) {
+  const num =
+    load != null && load !== "" && !Number.isNaN(Number(load)) ? Number(load) : null;
+  if (num == null) {
+    td.textContent = "—";
+    td.classList.add("settings-ledger-table__empty");
+    return;
+  }
+  const gauge = document.createElement("div");
+  gauge.className = "settings-ex-load-gauge";
+  gauge.setAttribute("role", "img");
+  gauge.setAttribute("aria-label", `Estimated load ${num} of ${scale}`);
+  const track = document.createElement("div");
+  track.className = "settings-ex-load-gauge__track";
+  const fill = document.createElement("div");
+  fill.className = "settings-ex-load-gauge__fill";
+  fill.style.width = `${Math.min(100, Math.max(0, (num / scale) * 100))}%`;
+  track.appendChild(fill);
+  gauge.appendChild(track);
+  td.appendChild(gauge);
+}
+
+function createExIconAction(className, label, svg, onClick) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = className;
+  btn.setAttribute("aria-label", label);
+  btn.innerHTML = svg;
+  btn.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    onClick();
+  });
+  return btn;
+}
+
+function appendLedgerDeleteCell(td, label, onClick) {
+  td.className = "settings-ledger-table__cell settings-ledger-table__cell--actions";
+  const actions = document.createElement("div");
+  actions.className = "settings-ledger-row-actions";
+  actions.appendChild(
+    createExIconAction("settings-ledger-row-del", label, EX_ICON_DELETE, onClick)
+  );
+  td.appendChild(actions);
+}
+
 function renderExerciseTable() {
-  const tb = $("tbody-exercises");
+  const tb = $("settings-ex-table-body");
+  if (!tb) return;
   tb.innerHTML = "";
-  (bundle.knowledge.exercise_library || []).forEach((ex, i) => {
-    const details = document.createElement("details");
-    details.className = "settings-ex-card";
-    details.open = true;
-    details.setAttribute("aria-label", `Exercise: ${ex.name || ex.id || "entry"}`);
+  const library = bundle.knowledge.exercise_library || [];
+  const loadScale = maxExerciseLoadScale(library);
 
-    const summary = document.createElement("summary");
-    summary.className = "settings-ex-card-summary";
-
-    const chev = document.createElement("span");
-    chev.className = "settings-ex-chevron";
-    chev.setAttribute("aria-hidden", "true");
-
-    const idCode = document.createElement("code");
-    idCode.className = "settings-ex-cell settings-ex-cell--id";
-    idCode.textContent = ex.id || "";
-
-    const nameEl = document.createElement("span");
-    nameEl.className = "settings-ex-cell settings-ex-cell--name";
-    nameEl.textContent = ex.name || "";
-
-    const mkCell = (text, mod) => {
-      const s = document.createElement("span");
-      s.className = `settings-ex-cell settings-ex-cell--${mod}`;
-      s.textContent = text ?? "";
-      return s;
-    };
-
-    const actions = document.createElement("div");
-    actions.className = "settings-ex-summary-actions";
-
-    const b1 = document.createElement("button");
-    b1.type = "button";
-    b1.className = "ex-edit";
-    b1.textContent = "Edit";
-    b1.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+  library.forEach((ex, i) => {
+    const tr = document.createElement("tr");
+    tr.className = "settings-ledger-table__row settings-ex-table__row";
+    tr.tabIndex = 0;
+    tr.addEventListener("click", (ev) => {
+      if (ev.target.closest("button")) return;
       openExDialog(i);
     });
-    const b2 = document.createElement("button");
-    b2.type = "button";
-    b2.className = "ex-del";
-    b2.textContent = "Delete";
-    b2.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const id = ex.id;
-      const idx = bundle.knowledge.exercise_library.findIndex((x) => x.id === id);
-      if (idx >= 0) {
-        bundle.knowledge.exercise_library.splice(idx, 1);
-        renderExerciseTable();
+    tr.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        openExDialog(i);
       }
     });
-    actions.append(b1, b2);
 
-    summary.append(
-      chev,
-      idCode,
-      nameEl,
-      mkCell(ex.session_role, "role"),
-      mkCell(ex.discipline_id, "disc"),
-      mkCell(ex.primary_engine_id, "engine"),
-      mkCell(String(ex.estimated_load_units ?? ""), "load"),
-      actions
+    const tdName = document.createElement("td");
+    tdName.className = "settings-ledger-table__cell settings-ex-table__cell--name";
+    appendExNameCell(tdName, ex);
+
+    const tdRole = document.createElement("td");
+    tdRole.className = "settings-ledger-table__cell";
+    appendExTagCell(tdRole, ex.session_role);
+
+    const tdDisc = document.createElement("td");
+    tdDisc.className = "settings-ledger-table__cell";
+    appendExTagCell(tdDisc, ex.discipline_id);
+
+    const tdEngine = document.createElement("td");
+    tdEngine.className = "settings-ledger-table__cell";
+    appendExTagCell(tdEngine, ex.primary_engine_id);
+
+    const tdLoad = document.createElement("td");
+    tdLoad.className = "settings-ledger-table__cell settings-ex-table__cell--load";
+    appendExLoadGauge(tdLoad, ex.estimated_load_units, loadScale);
+
+    const tdActions = document.createElement("td");
+    tdActions.className = "settings-ledger-table__cell settings-ledger-table__cell--actions";
+    const actions = document.createElement("div");
+    actions.className = "settings-ledger-row-actions";
+
+    actions.append(
+      createExIconAction(
+        "settings-ledger-row-del settings-ledger-row-del--edit",
+        `Edit ${ex.name || ex.id || "exercise"}`,
+        EX_ICON_EDIT,
+        () => openExDialog(i)
+      ),
+      createExIconAction(
+        "settings-ledger-row-del",
+        `Delete ${ex.name || ex.id || "exercise"}`,
+        EX_ICON_DELETE,
+        () => {
+          const idx = library.findIndex((x) => x.id === ex.id);
+          if (idx >= 0) {
+            library.splice(idx, 1);
+            renderExerciseTable();
+          }
+        }
+      )
     );
+    tdActions.appendChild(actions);
 
-    const panel = document.createElement("div");
-    panel.className = "settings-ex-panel";
+    tr.append(tdName, tdRole, tdDisc, tdEngine, tdLoad, tdActions);
+    tb.appendChild(tr);
+  });
+}
 
-    const mtags = (ex.movement_tags || []).join(", ") || "—";
-    const etags = (ex.required_equipment_tags || []).join(", ") || "—";
-    const sub = ex.substitution_group || "—";
-    const doseLine = formatExerciseDosePanel(ex.dose_template);
 
-    panel.innerHTML = `
-      <dl class="settings-ex-dl">
-        <div class="settings-ex-dl-row"><dt>Movement tags</dt><dd>${escapeHtml(mtags)}</dd></div>
-        <div class="settings-ex-dl-row"><dt>Required equipment</dt><dd>${escapeHtml(etags)}</dd></div>
-        <div class="settings-ex-dl-row"><dt>Substitution group</dt><dd>${escapeHtml(sub)}</dd></div>
-        <div class="settings-ex-dl-row"><dt>Dose template</dt><dd>${escapeHtml(doseLine)}</dd></div>
-      </dl>
-    `;
+function renderLibraryTaxonomy() {
+  const discEl = $("library-disciplines");
+  const engEl = $("library-engines");
+  if (!discEl || !engEl) return;
+  discEl.innerHTML = "";
+  engEl.innerHTML = "";
+  (bundle.knowledge.disciplines || []).forEach((d) => {
+    discEl.appendChild(buildTaxonomyGlossaryRow(d.id, d.label || d.id));
+  });
+  (bundle.knowledge.primary_engines || []).forEach((e) => {
+    engEl.appendChild(buildTaxonomyGlossaryRow(e.id, e.label || e.id));
+  });
+}
 
-    details.append(summary, panel);
-    tb.appendChild(details);
+function buildTaxonomyGlossaryRow(id, label) {
+  const row = document.createElement("div");
+  row.className = "settings-taxonomy-glossary__row";
+  const token = document.createElement("code");
+  token.className = "settings-taxonomy-token";
+  token.textContent = id || "—";
+  const def = document.createElement("span");
+  def.className = "settings-taxonomy-definition";
+  def.textContent = label || "—";
+  row.append(token, def);
+  return row;
+}
+
+function wireLibrarySubTabs() {
+  const tabMovements = $("settings-library-tab-movements");
+  const tabTags = $("settings-library-tab-tags");
+  const panelMovements = $("settings-library-panel-movements");
+  const panelTags = $("settings-library-panel-tags");
+  if (!tabMovements || !tabTags || !panelMovements || !panelTags) return;
+
+  const activate = (which) => {
+    const movements = which === "movements";
+    tabMovements.classList.toggle("is-active", movements);
+    tabTags.classList.toggle("is-active", !movements);
+    tabMovements.setAttribute("aria-selected", movements ? "true" : "false");
+    tabTags.setAttribute("aria-selected", movements ? "false" : "true");
+    tabMovements.tabIndex = movements ? 0 : -1;
+    tabTags.tabIndex = movements ? -1 : 0;
+    panelMovements.hidden = !movements;
+    panelTags.hidden = movements;
+  };
+
+  tabMovements.addEventListener("click", () => activate("movements"));
+  tabTags.addEventListener("click", () => activate("tags"));
+
+  tabMovements.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowRight" || ev.key === "ArrowDown") {
+      ev.preventDefault();
+      tabTags.focus();
+      activate("tags");
+    }
+  });
+  tabTags.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      tabMovements.focus();
+      activate("movements");
+    }
+  });
+}
+
+function wireSettingsTabs() {
+  const tabs = [
+    { key: "profile", tabId: "settings-tab-profile", viewId: "settings-view-profile" },
+    { key: "history", tabId: "settings-tab-history", viewId: "settings-view-history" },
+    { key: "rhythm", tabId: "settings-tab-rhythm", viewId: "settings-view-rhythm" },
+    { key: "library", tabId: "settings-tab-library", viewId: "settings-view-library" },
+  ];
+  const els = tabs.map((t) => ({
+    ...t,
+    tab: $(t.tabId),
+    view: $(t.viewId),
+  }));
+  if (els.some((e) => !e.tab || !e.view)) return;
+
+  const activate = (key) => {
+    els.forEach(({ key: k, tab, view }) => {
+      const on = k === key;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+      view.hidden = !on;
+    });
+  };
+
+  els.forEach(({ key, tab }, i) => {
+    tab.addEventListener("click", () => activate(key));
+    tab.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft" && ev.key !== "ArrowDown" && ev.key !== "ArrowUp") {
+        return;
+      }
+      ev.preventDefault();
+      const delta = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : -1;
+      const next = (i + delta + els.length) % els.length;
+      els[next].tab.focus();
+      activate(els[next].key);
+    });
   });
 }
 
@@ -524,7 +704,6 @@ function onSave() {
   try {
     gatherAllFromDom();
     saveAppData(bundle);
-    setStatus(`Saved at ${new Date().toLocaleTimeString()}.`);
   } catch (e) {
     $("settings-error").hidden = false;
     $("settings-error").textContent = e.message || String(e);
@@ -580,6 +759,9 @@ async function init() {
   renderSetups();
   renderTags();
   renderExerciseTable();
+  renderLibraryTaxonomy();
+  wireSettingsTabs();
+  wireLibrarySubTabs();
 
   $("btn-save").addEventListener("click", onSave);
   $("btn-reset").addEventListener("click", onReset);
@@ -619,17 +801,12 @@ async function init() {
       label: "New tag"
     });
     renderTags();
+    renderLibraryTaxonomy();
   });
 
   $("btn-ex-add").addEventListener("click", () => openExDialog(-1));
   $("ex-save").addEventListener("click", saveExDialog);
   $("ex-cancel").addEventListener("click", () => $("ex-dialog").close());
-
-  setStatus(
-    loaded.source === "local"
-      ? "Editing saved browser copy."
-      : "Editing a copy of bundled JSON — click Save to store in this browser."
-  );
 }
 
 init().catch((err) => {

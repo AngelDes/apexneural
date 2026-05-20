@@ -16,11 +16,12 @@ export const VOLUME_LABELS = {
 const DAY_COLUMNS = 7;
 const WEEK_ROWS = 5;
 
-const ICON_SVGS = {
-  strength: `<svg class="training-heat-map__svg" viewBox="0 0 24 24" width="15" height="15" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><path d="M5 10.5a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5Zm14 0a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM8.5 10h7v4h-7v-4Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>`,
-  swim: `<svg class="training-heat-map__svg" viewBox="0 0 24 24" width="15" height="15" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><path d="M2.5 13.25c2.4-1.35 4.1-1.35 6.5 0s4.1 1.35 6.5 0 4.1-1.35 6.5 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><path d="M2.5 16.75c2.4-1.35 4.1-1.35 6.5 0s4.1 1.35 6.5 0 4.1-1.35 6.5 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" opacity="0.5"/></svg>`,
-  run: `<svg class="training-heat-map__svg" viewBox="0 0 24 24" width="15" height="15" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><circle cx="14" cy="6" r="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 20 10 13.5l2.2 1.2 2.3-4.2 3.5 1.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  rest: `<svg class="training-heat-map__svg" viewBox="0 0 24 24" width="15" height="15" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`
+const HEAT_MAP_ICONS = {
+  strength:
+    '<i class="ph-thin ph-barbell training-heat-map__ph" aria-hidden="true"></i>',
+  swim: '<i class="ph-thin ph-waves training-heat-map__ph" aria-hidden="true"></i>',
+  run: '<i class="ph-thin ph-person-simple-run training-heat-map__ph" aria-hidden="true"></i>',
+  rest: '<i class="ph-thin ph-moon training-heat-map__ph" aria-hidden="true"></i>'
 };
 
 export function addDaysUtcYmd(ymd, deltaDays) {
@@ -302,7 +303,7 @@ export function renderTrainingHeatMap(root, cells) {
 
     const iconWrap = document.createElement("span");
     iconWrap.className = "training-heat-map__icon";
-    iconWrap.innerHTML = ICON_SVGS[cell.type] || ICON_SVGS.rest;
+    iconWrap.innerHTML = HEAT_MAP_ICONS[cell.type] || HEAT_MAP_ICONS.rest;
     el.appendChild(iconWrap);
     grid.appendChild(el);
   }
