@@ -2153,6 +2153,10 @@ main#app-main.session-main {
   min-height: 0;
 }
 
+.dashboard-hero-welcome {
+  padding: var(--spacing-24);
+}
+
 .dashboard-hero-goals,
 .dashboard-hero-week {
   min-height: 100%;
@@ -2162,7 +2166,7 @@ main#app-main.session-main {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--spacing-32);
+  gap: var(--spacing-20);
   width: 100%;
 }
 
@@ -2179,7 +2183,7 @@ main#app-main.session-main {
   align-items: center;
   gap: var(--spacing-10);
   flex-wrap: wrap;
-  margin: 0 0 var(--spacing-16);
+  margin: 0 0 var(--spacing-12);
 }
 
 .dashboard-welcome-heading-row .dashboard-welcome-heading {
@@ -2198,7 +2202,7 @@ main#app-main.session-main {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-24);
+  gap: var(--spacing-16);
   flex-shrink: 0;
 }
 
@@ -2208,23 +2212,20 @@ main#app-main.session-main {
   flex-shrink: 0;
   line-height: 0;
   width: min(100%, 16rem);
+  aspect-ratio: 420 / 365;
+  max-height: 11rem;
+  overflow: hidden;
 }
 
-.dashboard-welcome-illustration__img {
+.dashboard-welcome-runner {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 11rem;
-  object-fit: contain;
-  object-position: center;
+  height: 100%;
 }
 
 @media (min-width: 720px) {
   .dashboard-welcome-illustration {
     width: 14rem;
-  }
-
-  .dashboard-welcome-illustration__img {
     max-height: 10rem;
   }
 }
@@ -2232,10 +2233,13 @@ main#app-main.session-main {
 @media (min-width: 960px) {
   .dashboard-welcome-illustration {
     width: 16rem;
-  }
-
-  .dashboard-welcome-illustration__img {
     max-height: 11.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-welcome-runner {
+    opacity: 0.92;
   }
 }
 
@@ -2248,27 +2252,31 @@ main#app-main.session-main {
   .dashboard-welcome-inner {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-32);
+    justify-content: flex-start;
+    gap: var(--spacing-24);
   }
 
   .dashboard-welcome-copy {
     flex: 1 1 auto;
-    max-width: 26rem;
+    max-width: 24rem;
   }
 
   .dashboard-welcome-aside {
     flex: 0 0 auto;
     flex-direction: row;
     align-items: center;
-    gap: var(--spacing-24) var(--spacing-32);
+    gap: var(--spacing-16) var(--spacing-20);
   }
 
 }
 
 @media (min-width: 960px) {
+  .dashboard-welcome-inner {
+    gap: var(--spacing-28);
+  }
+
   .dashboard-welcome-aside {
-    gap: var(--spacing-32) var(--spacing-40);
+    gap: var(--spacing-20) var(--spacing-24);
   }
 }
 
@@ -2515,7 +2523,10 @@ main#app-main.session-main {
   color: var(--color-ink-black);
 }
 
-.dashboard-hero-welcome .dashboard-card-visual,
+.dashboard-hero-welcome .dashboard-card-visual {
+  margin: 0 0 var(--spacing-12);
+}
+
 .dashboard-hero-goals .dashboard-card-visual,
 .dashboard-hero-week .dashboard-card-visual {
   margin: 0 0 var(--spacing-16);

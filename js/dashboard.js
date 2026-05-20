@@ -8,6 +8,7 @@ import {
   generateMockHeatMapDays
 } from "./training-heat-map.js";
 import { formatPhaseTagLabel } from "./phase-tags.js";
+import { mountHeroParticleRunner } from "./hero-particle-runner.js";
 
 const GOAL_HEADER_ICONS = {
   focus: `<svg class="dashboard-goal-header-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="7.25" stroke="currentColor" stroke-width="1.35"/><circle cx="12" cy="12" r="3.25" stroke="currentColor" stroke-width="1.2" opacity="0.55"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>`,
@@ -267,6 +268,9 @@ async function init() {
   const setupCount = (knowledge.setups || []).length;
   $("dash-library").textContent = `${exCount} exercises · ${setupCount} setups · ${(knowledge.disciplines || []).length} disciplines`;
 }
+
+const welcomeRunnerSvg = document.getElementById("dash-welcome-runner");
+if (welcomeRunnerSvg) mountHeroParticleRunner(welcomeRunnerSvg);
 
 init().catch((err) => {
   $("dash-error").hidden = false;
