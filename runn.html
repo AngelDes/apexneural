@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Brand Hero Runner</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #f7f5f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Light-themed luxury hero background matching your palette */
+        .hero-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 55% 50%, #fdfdfd 0%, #f5f1ea 80%);
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            max-height: 700px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-container">
+        <svg id="runnerSvg" viewBox="0 0 1000 600">
+            <g id="gridGroup" opacity="0.45"></g>
+            <g id="particleGroup"></g>
+        </svg>
+    </div>
+
+<script>
+    const svg = document.getElementById('runnerSvg');
+    const particleGroup = document.getElementById('particleGroup');
+    const gridGroup = document.getElementById('gridGroup');
+
+    // Configuration
+    const PARTICLE_COUNT = 1100; 
+    const CENTER_X = 470; 
+    const CENTER_Y = 340;
+    const SCALE = 1.4;
+
+    const particles = [];
+    
+    // Exact color mapping extracted from your UI palette
+    const colorsFront = ['#e65c2b', '#ec9a7a']; // HIGH (Burnt Orange) & MEDIUM (Terracotta)
+    const colorsBack  = ['#fce3db', '#f9dbd3']; // LIGHT (Soft Peach tones for depth)
+    const accentColor = '#4a3530';               // Deep Charcoal/Umber from your typography text
+
+    // Draw Minimalist Grid matching your app's clean divider lines
+    for(let i = 0; i < 1000; i += 40) {
+        const lineH = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        lineH.setAttribute("x1", "0"); lineH.setAttribute("y1", i); lineH.setAttribute("x2", "1000"); lineH.setAttribute("y2", i);
+        lineH.setAttribute("stroke", "#eaddd3"); lineH.setAttribute("stroke-width", "0.5");
+        gridGroup.appendChild(lineH);
+
+        const lineV = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        lineV.setAttribute("x1", i); lineV.setAttribute("y1", "0"); lineV.setAttribute("x2", i); lineV.setAttribute("y2", "600");
+        lineV.setAttribute("stroke", "#eaddd3"); lineV.setAttribute("stroke-width", "0.5");
+        gridGroup.appendChild(lineV);
+    }
+
+    // Initialize Particle Array
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("width", Math.random() * 1.8 + 1);
+        rect.setAttribute("height", Math.random() * 1.8 + 1);
+        particleGroup.appendChild(rect);
+
+        particles.push({
+            element: rect,
+            layer: 'front', 
+            color: '#fff',
+            x: CENTER_X,
+            y: CENTER_Y,
+            vx: 0,
+            vy: 0,
+            life: Math.random(),
+            speed: 0.012 + Math.random() * 0.018 
+        });
+    }
+
+    let time = 0;
+
+    function animate() {
+        time += 0.024; // Smooth, premium cinematic pace
+
+        // --- ATHLETIC HUMAN ANATOMY CONFIG (Leaned & Driven) ---
+        const hipX = CENTER_X;
+        const hipY = CENTER_Y;
+        
+        const chestX = hipX + (26 * SCALE) + Math.sin(time * 2) * 1.5 * SCALE;
+        const chestY = hipY - (62 * SCALE);
+        
+        const headX = chestX + (10 * SCALE);
+        const headY = chestY - (25 * SCALE);
+
+        const legFront = calculateLeg(time, hipX, hipY, true);
+        const legBack  = calculateLeg(time + Math.PI, hipX, hipY, false);
+        const armFront = calculateArm(time + Math.PI, chestX, chestY, true);
+        const armBack  = calculateArm(time, chestX, chestY, false);
+
+        // Map bones to the specialized UI layers
+        const segments = [
+            { layer: 'front', type: 'head', p1: {x: headX, y: headY}, p2: null, weight: 13 },
+            { layer: 'front', type: 'bone', p1: {x: headX, y: headY}, p2: {x: chestX, y: chestY}, weight: 3 },
+            { layer: 'front', type: 'bone', p1: {x: chestX, y: chestY}, p2: {x: hipX, y: hipY}, weight: 8.5 }, 
+            
+            // FOREGROUND LIMBS (High/Medium Vibrancy)
+            { layer: 'front', type: 'bone', p1: {x: hipX, y: hipY}, p2: legFront.knee, weight: 6.5 },
+            { layer: 'front', type: 'bone', p1: legFront.knee, p2: legFront.ankle, weight: 4.5 },
+            { layer: 'front', type: 'bone', p1: {x: chestX, y: chestY}, p2: armFront.elbow, weight: 3.2 },
+            { layer: 'front', type: 'bone', p1: armFront.elbow, p2: armFront.wrist, weight: 2 },
+            
+            // BACKGROUND LIMBS (Soft Peach Shadows)
+            { layer: 'back',  type: 'bone', p1: {x: hipX, y: hipY}, p2: legBack.knee, weight: 5.5 },
+            { layer: 'back',  type: 'bone', p1: legBack.knee, p2: legBack.ankle, weight: 3.8 },
+            { layer: 'back',  type: 'bone', p1: {x: chestX, y: chestY}, p2: armBack.elbow, weight: 2.5 },
+            { layer: 'back',  type: 'bone', p1: armBack.elbow, p2: armBack.wrist, weight: 1.5 }
+        ];
+
+        // --- RENDER & DESIGN PROCESSOR ---
+        particles.forEach((p) => {
+            p.life -= p.speed;
+
+            if (p.life <= 0) {
+                p.life = 1;
+                
+                const seg = segments[Math.floor(Math.random() * segments.length)];
+                p.layer = seg.layer;
+
+                const rColor = Math.random();
+                if (p.layer === 'front') {
+                    p.color = rColor < 0.65 ? colorsFront[0] : colorsFront[1];
+                } else {
+                    p.color = rColor < 0.50 ? colorsBack[0] : colorsBack[1];
+                }
+
+                // Micro-chance for an intentional charcoal matrix spike
+                if (Math.random() < 0.02) p.color = accentColor;
+
+                if (seg.type === 'head') {
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = Math.random() * seg.weight * SCALE * 0.45;
+                    p.x = seg.p1.x + Math.cos(angle) * radius;
+                    p.y = seg.p1.y + Math.sin(angle) * radius;
+                } else {
+                    const tSeg = Math.random();
+                    const baseX = seg.p1.x + (seg.p2.x - seg.p1.x) * tSeg;
+                    const baseY = seg.p1.y + (seg.p2.y - seg.p1.y) * tSeg;
+
+                    p.x = baseX + (Math.random() - 0.5) * seg.weight * SCALE * 0.38;
+                    p.y = baseY + (Math.random() - 0.5) * seg.weight * SCALE * 0.38;
+                }
+                
+                // Clean trailing speed vector drift trailing leftwards
+                p.vx = -0.4 - Math.random() * 1.0;
+                p.vy = (Math.random() - 0.5) * 0.1;
+            } else {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.97;
+            }
+
+            let displayX = p.x;
+            let displayY = p.y;
+
+            // Sophisticated, subtle grid snapping to reference digital identity
+            if (Math.random() < 0.015) {
+                if (p.color === accentColor) displayX += 4;
+                else displayX -= 2;
+            }
+            if (Math.random() < 0.004) {
+                displayX = Math.round(displayX / 8) * 8;
+                displayY = Math.round(displayY / 4) * 4;
+            }
+
+            // Apply positions
+            p.element.setAttribute("x", displayX);
+            p.element.setAttribute("y", displayY);
+            p.element.setAttribute("fill", p.color);
+            
+            // Fade curves modified beautifully to bleed naturally into a light background canvas
+            const baseOpacity = p.layer === 'front' ? 0.95 : 0.6;
+            p.element.setAttribute("opacity", Math.pow(p.life, 1.2) * baseOpacity);
+        });
+
+        document.getElementById('runnerSvg').appendChild(particleGroup); // Ensure rendering order
+        requestAnimationFrame(animate);
+    }
+
+    // Athletic Biomechanics Engine
+    function calculateLeg(t, hipX, hipY, isFront) {
+        const hipAngle = Math.sin(t) * 0.55 + 0.05; 
+        const kneePhase = isFront ? 0.75 : 0.85;
+        const kneeAngle = Math.sin(t + kneePhase) * 0.6 + 0.75; 
+
+        const kneeX = hipX + Math.sin(hipAngle) * 48 * SCALE;
+        const kneeY = hipY + Math.cos(hipAngle) * 48 * SCALE;
+        
+        const ankleX = kneeX + Math.sin(hipAngle - kneeAngle) * 44 * SCALE;
+        const ankleY = kneeY + Math.cos(hipAngle - kneeAngle) * 44 * SCALE;
+
+        return { knee: {x: kneeX, y: kneeY}, ankle: {x: ankleX, y: ankleY} };
+    }
+
+    function calculateArm(t, chestX, chestY, isFront) {
+        const shoulderAngle = Math.sin(t) * 0.55 - 0.15;
+        const elbowAngle = Math.sin(t + 0.4) * 0.45 + 0.65;
+
+        const elbowX = chestX + Math.sin(shoulderAngle) * 36 * SCALE;
+        const elbowY = chestY + Math.cos(shoulderAngle) * 36 * SCALE;
+        
+        const wristX = elbowX + Math.sin(shoulderAngle + elbowAngle) * 32 * SCALE;
+        const wristY = elbowY + Math.cos(shoulderAngle + elbowAngle) * 32 * SCALE;
+
+        return { elbow: {x: elbowX, y: elbowY}, wrist: {x: wristX, y: wristY} };
+    }
+
+    animate();
+</script>
+</body>
+</html>
